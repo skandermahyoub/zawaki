@@ -16,6 +16,7 @@ import {
   DEMO_SHIPPING_METHODS,
   DEMO_SLIDES,
   DEMO_TRANSLATIONS,
+  DEMO_YEMENI_WALLETS,
   seedZawakiDatabase,
 } from '../services/seedData';
 import {
@@ -33,6 +34,7 @@ import {
   Review,
   ShippingMethod,
   TranslationEntry,
+  YemeniWallet,
 } from '../types';
 import { useApp } from './AppContext';
 
@@ -49,6 +51,7 @@ interface StoreDataContextValue {
   articles: Article[];
   reviews: Review[];
   paymentMethods: PaymentMethod[];
+  yemeniWallets: YemeniWallet[];
   shippingMethods: ShippingMethod[];
   campaigns: Campaign[];
   pages: CmsPage[];
@@ -70,6 +73,7 @@ export const StoreDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [articles, setArticles] = useState<Article[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
+  const [yemeniWallets, setYemeniWallets] = useState<YemeniWallet[]>([]);
   const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [pages, setPages] = useState<CmsPage[]>([]);
@@ -101,7 +105,16 @@ export const StoreDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         doc(db, 'settings', 'public'),
         (snap) => {
           if (snap.exists()) {
-            setSettings(snap.data() as PublicSettings);
+            const raw = snap.data() as Partial<PublicSettings>;
+            setSettings({
+              ...DEMO_SETTINGS_PUBLIC,
+              ...raw,
+              exchangeRates: {
+                ...DEMO_SETTINGS_PUBLIC.exchangeRates,
+                ...(raw.exchangeRates || {}),
+              },
+              cartWhatsappNumber: raw.cartWhatsappNumber || raw.whatsappNumber || DEMO_SETTINGS_PUBLIC.cartWhatsappNumber,
+            });
             setHasLiveSettings(true);
           } else {
             setHasLiveSettings(false);
@@ -138,6 +151,7 @@ export const StoreDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     sub<Article>('articles', ['status', '==', 'published'], setArticles);
     sub<Review>('reviews', ['status', '==', 'approved'], setReviews);
     sub<PaymentMethod>('payment_methods', ['isActive', '==', true], setPaymentMethods);
+    sub<YemeniWallet>('yemeni_wallets', ['isActive', '==', true], setYemeniWallets);
     sub<ShippingMethod>('shipping_methods', ['isActive', '==', true], setShippingMethods);
     sub<Campaign>('campaigns', ['isActive', '==', true], setCampaigns);
     sub<CmsPage>('pages', ['status', '==', 'published'], setPages);
@@ -148,6 +162,10 @@ export const StoreDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   // If Firestore has not been initialized yet by an admin, gracefully display demo showcase until seeded
   const isDemoFallback = !hasLiveSettings && products.length === 0;
+  const effectiveYemeniWallets =
+    isDemoFallback || yemeniWallets.length === 0
+      ? DEMO_YEMENI_WALLETS
+      : [...yemeniWallets].sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (
     <StoreDataContext.Provider
@@ -164,6 +182,7 @@ export const StoreDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         articles: isDemoFallback ? DEMO_ARTICLES : articles,
         reviews: isDemoFallback ? DEMO_REVIEWS : reviews,
         paymentMethods: isDemoFallback ? DEMO_PAYMENT_METHODS : [...paymentMethods].sort((a, b) => a.sortOrder - b.sortOrder),
+        yemeniWallets: effectiveYemeniWallets,
         shippingMethods: isDemoFallback ? DEMO_SHIPPING_METHODS : shippingMethods,
         campaigns: isDemoFallback ? DEMO_CAMPAIGNS : campaigns,
         pages: isDemoFallback ? DEMO_PAGES : pages,

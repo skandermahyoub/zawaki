@@ -20,7 +20,7 @@
         "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "displayName": { "type": "string", "maxLength": 120 },
         "preferredLanguage": { "type": "string", "enum": ["ar", "en", "id"] },
-        "preferredCurrency": { "type": "string", "enum": ["USD", "YER", "IDR"] },
+        "preferredCurrency": { "type": "string", "enum": ["YER", "USD", "SAR", "AED", "OMR", "BHD", "QAR", "KWD", "IDR"] },
         "loyaltyTier": { "type": "string", "enum": ["member", "silver", "gold", "privilege"] },
         "loyaltyPoints": { "type": "number" },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -178,7 +178,7 @@
         "customerEmail": { "type": "string", "maxLength": 200 },
         "customerPhone": { "type": "string", "maxLength": 40 },
         "shippingAddress": { "type": "object" },
-        "currency": { "type": "string", "enum": ["USD", "YER", "IDR"] },
+        "currency": { "type": "string", "enum": ["YER", "USD", "SAR", "AED", "OMR", "BHD", "QAR", "KWD", "IDR"] },
         "exchangeRate": { "type": "number" },
         "items": { "type": "array" },
         "subtotalUSD": { "type": "number" },
@@ -188,13 +188,19 @@
         "totalUSD": { "type": "number" },
         "couponCode": { "type": "string", "maxLength": 64 },
         "paymentMethodId": { "type": "string", "maxLength": 64 },
+        "yemeniWalletId": { "type": "string", "maxLength": 64 },
         "paymentStatus": { "type": "string", "enum": ["unpaid", "pending_review", "paid", "rejected", "refunded"] },
         "paymentReference": { "type": "string", "maxLength": 120 },
+        "paymentProofUrl": { "type": "string", "maxLength": 250000 },
+        "loyaltyPointsRedeemed": { "type": "number" },
+        "loyaltyDiscountUSD": { "type": "number" },
         "shippingMethodId": { "type": "string", "maxLength": 64 },
         "trackingNumber": { "type": "string", "maxLength": 120 },
         "status": { "type": "string", "maxLength": 40 },
         "notes": { "type": "string", "maxLength": 1000 },
         "giftMessage": { "type": "string", "maxLength": 500 },
+        "giftRecipientName": { "type": "string", "maxLength": 120 },
+        "giftSealStyle": { "type": "string", "maxLength": 64 },
         "timeline": { "type": "array" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -293,6 +299,64 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["actorUid", "actorEmail", "action", "resource", "resourceId", "summary", "createdAt"]
+    },
+    "YemeniWallet": {
+      "title": "YemeniWallet",
+      "description": "Public receiving configuration for Yemeni digital wallets (Kuraimi, Jawali, ONE Cash, CASH, Floosak, SabaCash, Mobile Money, Mahfazati, Pesa, Jeeb).",
+      "type": "object",
+      "properties": {
+        "provider": { "type": "string", "maxLength": 64 },
+        "name": { "type": "object" },
+        "accountIdentifier": { "type": "string", "maxLength": 80 },
+        "merchantCode": { "type": "string", "maxLength": 64 },
+        "accountHolder": { "type": "string", "maxLength": 120 },
+        "supportedCurrencies": { "type": "array" },
+        "instructions": { "type": "object" },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "feePercent": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["provider", "name", "accountIdentifier", "accountHolder", "supportedCurrencies", "isActive", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "B2BQuote": {
+      "title": "B2BQuote",
+      "description": "Wholesale hospitality & corporate RFQ request.",
+      "type": "object",
+      "properties": {
+        "quoteNumber": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "companyName": { "type": "string", "maxLength": 160 },
+        "contactName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "country": { "type": "string", "maxLength": 80 },
+        "tier": { "type": "string", "enum": ["silver_wholesale", "gold_hospitality", "royal_distributor"] },
+        "estimatedTotalUSD": { "type": "number" },
+        "items": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "quoted", "approved", "declined"] },
+        "adminResponse": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quoteNumber", "userId", "companyName", "contactName", "email", "phone", "country", "tier", "items", "status", "createdAt", "updatedAt"]
+    },
+    "StockAlert": {
+      "title": "StockAlert",
+      "description": "Patron notification subscription when an out-of-stock rare harvest returns.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productSku": { "type": "string", "maxLength": 64 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["active", "notified"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productId", "productSku", "email", "status", "createdAt"]
     }
   },
   "firestore": {
@@ -374,6 +438,9 @@
     "/pages/{pageId}": { "schema": "CmsPage", "description": "Institutional and legal CMS pages." },
     "/notifications/{notifId}": { "schema": "Notification", "description": "Notification center and templates." },
     "/integrations/{integrationId}": { "schema": "Integration", "description": "External provider integration configs." },
-    "/settings/{settingId}": { "schema": "Settings", "description": "Public storefront and private enterprise settings." }
+    "/settings/{settingId}": { "schema": "Settings", "description": "Public storefront and private enterprise settings." },
+    "/yemeni_wallets/{walletId}": { "schema": { "$ref": "#/entities/YemeniWallet" }, "description": "Public receiving accounts for Yemeni digital wallets." },
+    "/b2b_quotes/{quoteId}": { "schema": { "$ref": "#/entities/B2BQuote" }, "description": "Wholesale B2B & hospitality quote requests." },
+    "/stock_alerts/{alertId}": { "schema": { "$ref": "#/entities/StockAlert" }, "description": "Back-in-stock alerts for rare oud harvests." }
   }
 }

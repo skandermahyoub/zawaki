@@ -47,6 +47,7 @@ export type AdminSectionId =
   | 'categories'
   | 'collections'
   | 'orders'
+  | 'b2b_quotes'
   | 'customers'
   | 'crm'
   | 'inventory'
@@ -54,6 +55,7 @@ export type AdminSectionId =
   | 'suppliers'
   | 'procurement'
   | 'accounting'
+  | 'yemeni_wallets'
   | 'wallets'
   | 'bank_accounts'
   | 'payments'
@@ -102,6 +104,7 @@ const NAV_GROUPS: {
     title: { ar: 'المبيعات والعملاء', en: 'Sales & CRM', id: 'Penjualan & CRM' },
     items: [
       { id: 'orders', label: { ar: 'الطلبات', en: 'Orders', id: 'Pesanan' }, icon: ShoppingCart },
+      { id: 'b2b_quotes', label: { ar: 'طلبات الجملة B2B', en: 'B2B Wholesale RFQs', id: 'Penawaran B2B' }, icon: Building2 },
       { id: 'customers', label: { ar: 'العملاء', en: 'Customers', id: 'Pelanggan' }, icon: Users },
       { id: 'crm', label: { ar: 'إدارة العلاقات CRM', en: 'CRM & Segments', id: 'CRM & Segmen' }, icon: UserCheck },
       { id: 'loyalty', label: { ar: 'برنامج الولاء', en: 'Loyalty Program', id: 'Program Loyalitas' }, icon: Award },
@@ -123,7 +126,8 @@ const NAV_GROUPS: {
     title: { ar: 'المالية والمحاسبة ERP', en: 'ERP Finance', id: 'Keuangan ERP' },
     items: [
       { id: 'accounting', label: { ar: 'المحاسبة والقيود', en: 'Accounting & Ledger', id: 'Akuntansi & Jurnal' }, icon: Landmark },
-      { id: 'wallets', label: { ar: 'المحافظ الرقمية', en: 'Digital Wallets', id: 'Dompet Digital' }, icon: Wallet },
+      { id: 'yemeni_wallets', label: { ar: 'المحافظ الرقمية اليمنية', en: 'Yemeni Digital Wallets', id: 'Dompet Digital Yaman' }, icon: Wallet },
+      { id: 'wallets', label: { ar: 'خزائن المحافظ ERP', en: 'Internal Wallets ERP', id: 'Dompet Internal' }, icon: Wallet },
       { id: 'bank_accounts', label: { ar: 'الحسابات البنكية', en: 'Bank Accounts', id: 'Rekening Bank' }, icon: Building2 },
       { id: 'payments', label: { ar: 'طرق الدفع', en: 'Payment Methods', id: 'Metode Pembayaran' }, icon: CreditCard },
     ],

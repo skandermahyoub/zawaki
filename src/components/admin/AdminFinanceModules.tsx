@@ -3,15 +3,38 @@ import { useApp } from '../../contexts/AppContext';
 import { useStoreData } from '../../contexts/StoreDataContext';
 import { pickLocalized } from '../../localization/translations';
 import { saveDocument } from '../../services/firestoreService';
-import { Account, BankAccount, Expense, JournalEntry, PaymentMethod, Wallet } from '../../types';
+import {
+  Account,
+  BankAccount,
+  Expense,
+  JournalEntry,
+  PaymentMethod,
+  Wallet,
+  YemeniWallet,
+  YemeniWalletProvider,
+} from '../../types';
 import { formatMoney } from '../../utils/formatting';
 
+const YEMENI_WALLET_PROVIDERS: { id: YemeniWalletProvider; labelAr: string; labelEn: string }[] = [
+  { id: 'kuraimi_mfloos', labelAr: 'كريمي أم فلوس (Kuraimi M-Floos)', labelEn: 'Kuraimi M-Floos' },
+  { id: 'jawali', labelAr: 'جوالي (Jawali)', labelEn: 'Jawali' },
+  { id: 'one_cash', labelAr: 'ون كاش (ONE Cash)', labelEn: 'ONE Cash' },
+  { id: 'cash', labelAr: 'كاش (CASH)', labelEn: 'CASH' },
+  { id: 'floosak', labelAr: 'فلوسك (Floosak)', labelEn: 'Floosak' },
+  { id: 'sabacash', labelAr: 'سبأ كاش (SabaCash)', labelEn: 'SabaCash' },
+  { id: 'mobile_money', labelAr: 'موبايل موني (Mobile Money)', labelEn: 'Mobile Money' },
+  { id: 'mahfazati', labelAr: 'محفظتي (Mahfazati)', labelEn: 'Mahfazati' },
+  { id: 'pesa', labelAr: 'بيسا (Pesa)', labelEn: 'Pesa' },
+  { id: 'jeeb', labelAr: 'جيب (Jeeb)', labelEn: 'Jeeb' },
+];
+
 interface Props {
-  section: 'accounting' | 'wallets' | 'bank_accounts' | 'payments';
+  section: 'accounting' | 'yemeni_wallets' | 'wallets' | 'bank_accounts' | 'payments';
   accounts: Account[];
   journalEntries: JournalEntry[];
   expenses: Expense[];
   wallets: Wallet[];
+  yemeniWallets: YemeniWallet[];
   bankAccounts: BankAccount[];
   paymentMethods: PaymentMethod[];
 }
@@ -22,6 +45,7 @@ export const AdminFinanceModules: React.FC<Props> = ({
   journalEntries,
   expenses,
   wallets,
+  yemeniWallets,
   bankAccounts,
   paymentMethods,
 }) => {
@@ -43,6 +67,17 @@ export const AdminFinanceModules: React.FC<Props> = ({
 
   const [bankName, setBankName] = useState('');
   const [bankNum, setBankNum] = useState('');
+
+  // Yemeni Wallets CRUD state
+  const [ywEditingId, setYwEditingId] = useState<string | null>(null);
+  const [ywProvider, setYwProvider] = useState<YemeniWalletProvider>('kuraimi_mfloos');
+  const [ywNameAr, setYwNameAr] = useState('');
+  const [ywNameEn, setYwNameEn] = useState('');
+  const [ywAccountIdentifier, setYwAccountIdentifier] = useState('');
+  const [ywMerchantCode, setYwMerchantCode] = useState('');
+  const [ywAccountHolder, setYwAccountHolder] = useState('Al Marri Oud Trading — ZAWAKI');
+  const [ywInstructionsAr, setYwInstructionsAr] = useState('');
+  const [ywInstructionsEn, setYwInstructionsEn] = useState('');
 
   // Trial Balance & Income Statement calculated strictly from posted journal entries
   const ledgerSummary = useMemo(() => {
@@ -247,6 +282,192 @@ export const AdminFinanceModules: React.FC<Props> = ({
             <div key={ex.id} className="p-3 bg-[#FFFFFF] dark:bg-[#29221D] border border-[#603512]/12 flex justify-between text-xs">
               <span>{ex.category} — {ex.description}</span>
               <span className="font-mono font-semibold">${ex.amountUSD.toFixed(2)} ({ex.approvalStatus})</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (section === 'yemeni_wallets') {
+    const handleSaveWallet = async (e: React.FormEvent) => {
+      e.preventDefault();
+      const now = new Date().toISOString();
+      const pMeta = YEMENI_WALLET_PROVIDERS.find((x) => x.id === ywProvider);
+      const id = ywEditingId || `yw_${ywProvider}_${Date.now().toString(36)}`;
+      const existing = yemeniWallets.find((w) => w.id === id);
+      const record: YemeniWallet = {
+        id,
+        provider: ywProvider,
+        name: {
+          ar: ywNameAr.trim() || pMeta?.labelAr || ywProvider,
+          en: ywNameEn.trim() || pMeta?.labelEn || ywProvider,
+          id: ywNameEn.trim() || pMeta?.labelEn || ywProvider,
+        },
+        accountIdentifier: ywAccountIdentifier.trim(),
+        ...(ywMerchantCode.trim() ? { merchantCode: ywMerchantCode.trim() } : {}),
+        accountHolder: ywAccountHolder.trim() || 'Al Marri Oud Trading — ZAWAKI',
+        supportedCurrencies: ['YER', 'SAR', 'USD'],
+        instructions: {
+          ar: ywInstructionsAr.trim() || 'يرجى التحويل إلى الحساب أعلاه وإرفاق رقم المرجع وصورة الإيصال.',
+          en: ywInstructionsEn.trim() || 'Transfer to the wallet account above and attach reference + receipt.',
+          id: ywInstructionsEn.trim() || 'Transfer ke dompet di atas dan unggah bukti pembayaran.',
+        },
+        isActive: existing ? existing.isActive : true,
+        sortOrder: existing ? existing.sortOrder : yemeniWallets.length + 1,
+        createdAt: existing?.createdAt || now,
+        updatedAt: now,
+      };
+      await saveDocument('yemeni_wallets', id, record as unknown as Record<string, unknown>, `Saved Yemeni wallet ${record.name.en}`);
+      setYwEditingId(null);
+      setYwNameAr('');
+      setYwNameEn('');
+      setYwAccountIdentifier('');
+      setYwMerchantCode('');
+      setYwInstructionsAr('');
+      setYwInstructionsEn('');
+      showToast(lang === 'ar' ? 'تم حفظ المحفظة اليمنية بنجاح' : 'Yemeni digital wallet saved', 'success');
+    };
+
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-display font-semibold">
+            {lang === 'ar' ? 'إدارة المحافظ الرقمية اليمنية' : 'Yemeni Digital Wallets Module'}
+          </h1>
+          <p className="text-xs opacity-70">
+            {lang === 'ar'
+              ? 'إدارة جميع المحافظ اليمنية المعتمدة (الكريمي أم فلوس، جوالي، ون كاش، كاش، فلوسك، سبأ كاش، موبايل موني، محفظتي، بيسا، جيب) الظاهرة للعملاء عند إتمام الطلب.'
+              : 'Configure all 10 Yemeni wallet providers, merchant codes, receiver numbers, and active status for checkout.'}
+          </p>
+        </div>
+
+        <form
+          onSubmit={handleSaveWallet}
+          className="p-5 bg-[#FFFFFF] dark:bg-[#29221D] border border-[#603512]/15 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs"
+        >
+          <select
+            value={ywProvider}
+            onChange={(e) => setYwProvider(e.target.value as YemeniWalletProvider)}
+            className="p-2 border border-[#603512]/20 bg-transparent"
+          >
+            {YEMENI_WALLET_PROVIDERS.map((p) => (
+              <option key={p.id} value={p.id} className="bg-white dark:bg-[#29221D]">
+                {lang === 'ar' ? p.labelAr : p.labelEn}
+              </option>
+            ))}
+          </select>
+          <input
+            type="text"
+            value={ywNameAr}
+            onChange={(e) => setYwNameAr(e.target.value)}
+            placeholder={lang === 'ar' ? 'الاسم بالعربية' : 'Arabic Wallet Name'}
+            className="p-2 border border-[#603512]/20 bg-transparent"
+          />
+          <input
+            type="text"
+            value={ywNameEn}
+            onChange={(e) => setYwNameEn(e.target.value)}
+            placeholder="English Wallet Name"
+            className="p-2 border border-[#603512]/20 bg-transparent"
+          />
+          <input
+            type="text"
+            required
+            value={ywAccountIdentifier}
+            onChange={(e) => setYwAccountIdentifier(e.target.value)}
+            placeholder={lang === 'ar' ? 'رقم الحساب / الهاتف *' : 'Account / Phone # *'}
+            className="p-2 border border-[#603512]/20 bg-transparent font-mono"
+          />
+          <input
+            type="text"
+            value={ywMerchantCode}
+            onChange={(e) => setYwMerchantCode(e.target.value)}
+            placeholder={lang === 'ar' ? 'نقطة الدفع / رمز التاجر' : 'Merchant Code (optional)'}
+            className="p-2 border border-[#603512]/20 bg-transparent font-mono"
+          />
+          <input
+            type="text"
+            value={ywAccountHolder}
+            onChange={(e) => setYwAccountHolder(e.target.value)}
+            placeholder="Account Holder"
+            className="p-2 border border-[#603512]/20 bg-transparent"
+          />
+          <input
+            type="text"
+            value={ywInstructionsAr}
+            onChange={(e) => setYwInstructionsAr(e.target.value)}
+            placeholder={lang === 'ar' ? 'تعليمات التحويل بالعربية' : 'Arabic Instructions'}
+            className="p-2 border border-[#603512]/20 bg-transparent"
+          />
+          <div className="flex gap-2">
+            <button type="submit" className="flex-1 px-4 py-2 bg-[#603512] text-[#F6F1E7] font-medium">
+              {ywEditingId ? (lang === 'ar' ? 'تحديث المحفظة' : 'Update Wallet') : lang === 'ar' ? 'حفظ / إضافة محفظة' : 'Save Wallet'}
+            </button>
+            {ywEditingId && (
+              <button
+                type="button"
+                onClick={() => {
+                  setYwEditingId(null);
+                  setYwNameAr('');
+                  setYwNameEn('');
+                  setYwAccountIdentifier('');
+                  setYwMerchantCode('');
+                }}
+                className="px-3 py-2 border border-[#603512]/25"
+              >
+                ×
+              </button>
+            )}
+          </div>
+        </form>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          {yemeniWallets.map((w) => (
+            <div key={w.id} className="p-5 bg-[#FFFFFF] dark:bg-[#29221D] border border-[#603512]/15 space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="font-mono text-[11px] opacity-60">{w.provider}</span>
+                  <h3 className="text-sm font-semibold text-[#351A0C] dark:text-[#EBD6A4]">
+                    {pickLocalized(w.name, lang)}
+                  </h3>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setYwEditingId(w.id);
+                      setYwProvider(w.provider);
+                      setYwNameAr(w.name.ar);
+                      setYwNameEn(w.name.en);
+                      setYwAccountIdentifier(w.accountIdentifier);
+                      setYwMerchantCode(w.merchantCode || '');
+                      setYwAccountHolder(w.accountHolder);
+                      setYwInstructionsAr(w.instructions.ar);
+                      setYwInstructionsEn(w.instructions.en);
+                    }}
+                    className="px-2.5 py-1 border border-[#603512]/25 hover:border-[#603512]"
+                  >
+                    {lang === 'ar' ? 'تعديل' : 'Edit'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await saveDocument('yemeni_wallets', w.id, { ...w, isActive: !w.isActive, updatedAt: new Date().toISOString() }, `Toggled Yemeni wallet ${w.id}`);
+                      showToast(lang === 'ar' ? 'تم تحديث حالة المحفظة' : 'Wallet status updated', 'success');
+                    }}
+                    className={`px-2.5 py-1 border ${w.isActive ? 'bg-[#603512] text-[#F6F1E7] border-[#603512]' : 'opacity-65'}`}
+                  >
+                    {w.isActive ? (lang === 'ar' ? 'مفعّلة' : 'Active') : lang === 'ar' ? 'معطّلة' : 'Inactive'}
+                  </button>
+                </div>
+              </div>
+              <p className="font-mono">
+                {lang === 'ar' ? 'الحساب:' : 'Account:'} <strong>{w.accountIdentifier}</strong>
+                {w.merchantCode ? ` · ${lang === 'ar' ? 'نقطة الدفع:' : 'Merchant:'} ${w.merchantCode}` : ''}
+              </p>
+              <p className="opacity-75">{w.accountHolder}</p>
+              <p className="opacity-70">{pickLocalized(w.instructions, lang)}</p>
             </div>
           ))}
         </div>

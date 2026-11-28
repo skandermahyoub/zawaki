@@ -16,6 +16,7 @@ import {
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
 import {
   AuditLogRecord,
+  CurrencyCode,
   CustomerAddress,
   JournalEntry,
   Order,
@@ -136,6 +137,20 @@ export async function submitOrderAtomic(orderData: Order): Promise<void> {
         }
       }
 
+      const redeemPts = Math.floor(Number(orderData.loyaltyPointsRedeemed || 0));
+      let currentUserPoints = 0;
+      if (redeemPts > 0 && orderData.userId && orderData.userId !== 'guest') {
+        const uRef = doc(db, 'users', orderData.userId);
+        const uSnap = await tx.get(uRef);
+        if (!uSnap.exists()) {
+          throw new Error('Customer loyalty account not found.');
+        }
+        currentUserPoints = Number(uSnap.data().loyaltyPoints || 0);
+        if (currentUserPoints < redeemPts) {
+          throw new Error('Insufficient loyalty points balance for redemption.');
+        }
+      }
+
       // Accumulate qty per productId
       const qtyByProduct = new Map<string, number>();
       for (const item of orderData.items) {
@@ -155,7 +170,28 @@ export async function submitOrderAtomic(orderData: Order): Promise<void> {
         });
       }
 
-      tx.set(doc(db, 'orders', orderData.id), orderData);
+      const { id: _orderDocId, ...rawOrderFields } = orderData;
+      const cleanOrderPayload = Object.fromEntries(
+        Object.entries(rawOrderFields).filter(([, v]) => v !== undefined)
+      );
+      tx.set(doc(db, 'orders', orderData.id), cleanOrderPayload);
+
+      if (redeemPts > 0 && orderData.userId && orderData.userId !== 'guest') {
+        tx.update(doc(db, 'users', orderData.userId), {
+          loyaltyPoints: currentUserPoints - redeemPts,
+          updatedAt: now,
+        });
+        const ltxId = `ltx_red_${orderData.id}`;
+        tx.set(doc(db, 'loyalty_transactions', ltxId), {
+          id: ltxId,
+          userId: orderData.userId,
+          points: -redeemPts,
+          type: 'redeem',
+          reason: `Redeemed on order ${orderData.orderNumber}`,
+          orderId: orderData.id,
+          createdAt: now,
+        });
+      }
     });
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, `orders/${orderData.id}`);
@@ -317,7 +353,7 @@ export async function ensureUserProfile(
   displayName: string,
   email: string,
   preferredLanguage: 'ar' | 'en' | 'id',
-  preferredCurrency: 'USD' | 'YER' | 'IDR'
+  preferredCurrency: CurrencyCode
 ): Promise<void> {
   const now = new Date().toISOString();
   try {

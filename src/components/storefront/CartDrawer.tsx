@@ -1,10 +1,10 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Minus, Plus, Trash2, X } from 'lucide-react';
+import { MessageCircle, Minus, Plus, Trash2, X } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { useStoreData } from '../../contexts/StoreDataContext';
 import { pickLocalized, t } from '../../localization/translations';
-import { formatMoney } from '../../utils/formatting';
+import { buildWhatsAppUrl, formatMoney } from '../../utils/formatting';
 
 export const CartDrawer: React.FC = () => {
   const { lang, currency, cart, isCartOpen, setCartOpen, updateCartQty, removeFromCart } = useApp();
@@ -30,6 +30,24 @@ export const CartDrawer: React.FC = () => {
     .filter((x): x is NonNullable<typeof x> => x !== null);
 
   const subtotalUSD = enriched.reduce((sum, i) => sum + i.lineUSD, 0);
+
+  const whatsappBagUrl = (() => {
+    const targetNum = settings.cartWhatsappNumber || settings.whatsappNumber;
+    const itemLines = enriched.map((entry) => {
+      const name = pickLocalized(entry.product.translations, lang).name;
+      const vLabel = entry.variant ? ` (${pickLocalized(entry.variant.label, lang)})` : '';
+      const sku = entry.variant ? entry.variant.sku : entry.product.sku;
+      return `• ${name}${vLabel} [${sku}] × ${entry.quantity} = ${formatMoney(entry.lineUSD, currency, settings.exchangeRates, lang)}`;
+    });
+    const heading =
+      lang === 'ar'
+        ? 'السلام عليكم زواكي، أود إتمام طلب سلة التسوق التالية:'
+        : lang === 'id'
+          ? 'Halo ZAWAKI, saya ingin memesan produk dalam tas belanja berikut:'
+          : 'Hello ZAWAKI Orders Desk, I would like to submit my shopping bag:';
+    const subtotalText = `${t(lang, 'subtotal')}: ${formatMoney(subtotalUSD, currency, settings.exchangeRates, lang)}`;
+    return buildWhatsAppUrl(targetNum, `${heading}\n\n${itemLines.join('\n')}\n\n${subtotalText}`);
+  })();
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -138,16 +156,27 @@ export const CartDrawer: React.FC = () => {
                   ? 'Ongkos kirim, pajak, dan kupon dihitung secara akurat di halaman pembayaran.'
                   : 'Shipping, taxes, and coupon privileges are validated at checkout.'}
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                setCartOpen(false);
-                navigate(`/${lang}/checkout`);
-              }}
-              className="w-full py-3 bg-[#603512] text-[#F6F1E7] text-sm font-medium hover:bg-[#351A0C] transition-colors"
-            >
-              {t(lang, 'checkout')}
-            </button>
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setCartOpen(false);
+                  navigate(`/${lang}/checkout`);
+                }}
+                className="w-full py-3 bg-[#603512] text-[#F6F1E7] text-sm font-medium hover:bg-[#351A0C] transition-colors"
+              >
+                {t(lang, 'checkout')}
+              </button>
+              <a
+                href={whatsappBagUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 px-4 border border-emerald-700/40 bg-emerald-900/10 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-900/20 text-xs font-semibold transition-colors flex items-center justify-center gap-2"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>{t(lang, 'sendCartWhatsApp')}</span>
+              </a>
+            </div>
           </div>
         )}
       </aside>

@@ -43,7 +43,7 @@ service cloud.firestore {
     }
 
     function isValidCurrency(curr) {
-      return curr is string && curr in ['USD', 'YER', 'IDR'];
+      return curr is string && curr in ['YER', 'USD', 'SAR', 'AED', 'OMR', 'BHD', 'QAR', 'KWD', 'IDR'];
     }
 
     // 3. Entity Validation Blueprints
@@ -75,7 +75,13 @@ service cloud.firestore {
 
     function isValidOrder(data) {
       return data.keys().hasAll(['orderNumber', 'userId', 'customerName', 'customerEmail', 'currency', 'items', 'subtotalUSD', 'totalUSD', 'paymentMethodId', 'paymentStatus', 'status', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['orderNumber', 'userId', 'customerName', 'customerEmail', 'customerPhone', 'shippingAddress', 'currency', 'exchangeRate', 'items', 'subtotalUSD', 'discountUSD', 'taxUSD', 'shippingUSD', 'totalUSD', 'couponCode', 'paymentMethodId', 'paymentStatus', 'paymentReference', 'paymentProofUrl', 'shippingMethodId', 'trackingNumber', 'status', 'notes', 'giftMessage', 'timeline', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'orderNumber', 'userId', 'customerName', 'customerEmail', 'customerPhone', 'shippingAddress',
+          'currency', 'exchangeRate', 'items', 'subtotalUSD', 'discountUSD', 'taxUSD', 'shippingUSD',
+          'totalUSD', 'couponCode', 'paymentMethodId', 'yemeniWalletId', 'paymentStatus', 'paymentReference',
+          'paymentProofUrl', 'loyaltyPointsRedeemed', 'loyaltyDiscountUSD', 'shippingMethodId', 'trackingNumber',
+          'status', 'notes', 'giftMessage', 'giftRecipientName', 'giftSealStyle', 'timeline', 'createdAt', 'updatedAt'
+        ]) &&
         data.orderNumber is string && data.orderNumber.size() >= 3 && data.orderNumber.size() <= 40 &&
         data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
         data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120 &&
@@ -85,6 +91,12 @@ service cloud.firestore {
         data.subtotalUSD is number && data.subtotalUSD >= 0 &&
         data.totalUSD is number && data.totalUSD >= 0 &&
         data.paymentMethodId is string && data.paymentMethodId.size() <= 64 &&
+        (!('yemeniWalletId' in data) || (data.yemeniWalletId is string && data.yemeniWalletId.size() <= 64)) &&
+        (!('paymentProofUrl' in data) || (data.paymentProofUrl is string && data.paymentProofUrl.size() <= 250000)) &&
+        (!('loyaltyPointsRedeemed' in data) || (data.loyaltyPointsRedeemed is number && data.loyaltyPointsRedeemed >= 0)) &&
+        (!('loyaltyDiscountUSD' in data) || (data.loyaltyDiscountUSD is number && data.loyaltyDiscountUSD >= 0)) &&
+        (!('giftRecipientName' in data) || (data.giftRecipientName is string && data.giftRecipientName.size() <= 120)) &&
+        (!('giftSealStyle' in data) || (data.giftSealStyle is string && data.giftSealStyle.size() <= 64)) &&
         data.paymentStatus is string && data.paymentStatus in ['unpaid', 'pending_review', 'paid', 'rejected', 'refunded'] &&
         data.status is string && data.status.size() >= 2 && data.status.size() <= 40 &&
         data.createdAt is string && data.createdAt.size() <= 64 &&
@@ -149,6 +161,37 @@ service cloud.firestore {
         data.createdAt is string && data.createdAt.size() <= 64;
     }
 
+    function isValidB2BQuote(data) {
+      return data.keys().hasAll(['quoteNumber', 'userId', 'companyName', 'contactName', 'email', 'phone', 'country', 'tier', 'items', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'quoteNumber', 'userId', 'companyName', 'contactName', 'email', 'phone', 'country', 'tier', 'estimatedTotalUSD', 'items', 'notes', 'status', 'adminResponse', 'createdAt', 'updatedAt']) &&
+        data.quoteNumber is string && data.quoteNumber.size() >= 3 && data.quoteNumber.size() <= 40 &&
+        isValidId(data.userId) &&
+        data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 160 &&
+        data.contactName is string && data.contactName.size() >= 2 && data.contactName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        data.phone is string && data.phone.size() >= 4 && data.phone.size() <= 40 &&
+        data.country is string && data.country.size() >= 2 && data.country.size() <= 80 &&
+        data.tier is string && data.tier in ['silver_wholesale', 'gold_hospitality', 'royal_distributor'] &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 30 &&
+        data.status is string && data.status in ['pending', 'reviewed', 'quoted', 'approved', 'declined'] &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 1500)) &&
+        (!('adminResponse' in data) || (data.adminResponse is string && data.adminResponse.size() <= 1500)) &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidStockAlert(data) {
+      return data.keys().hasAll(['userId', 'productId', 'productSku', 'email', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'userId', 'productId', 'productSku', 'email', 'phone', 'status', 'createdAt']) &&
+        isValidId(data.userId) &&
+        isValidId(data.productId) &&
+        data.productSku is string && data.productSku.size() >= 1 && data.productSku.size() <= 64 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 40)) &&
+        data.status is string && data.status in ['active', 'notified'] &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
     // 4. Connection Validation Document
     match /test/connection {
       allow get: if true;
@@ -175,9 +218,13 @@ service cloud.firestore {
         (isVerified() && isOwner(userId) &&
           incoming().uid == existing().uid &&
           incoming().createdAt == existing().createdAt &&
-          incoming().loyaltyTier == existing().loyaltyTier &&
-          incoming().loyaltyPoints == existing().loyaltyPoints &&
-          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredLanguage', 'preferredCurrency', 'updatedAt']))
+          incoming().loyaltyTier == existing().loyaltyTier && (
+            (incoming().loyaltyPoints == existing().loyaltyPoints &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredLanguage', 'preferredCurrency', 'updatedAt'])) ||
+            (incoming().loyaltyPoints >= 0 &&
+              incoming().loyaltyPoints < existing().loyaltyPoints &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['loyaltyPoints', 'updatedAt']))
+          ))
       );
       allow delete: if isValidId(userId) && isAdmin();
 
@@ -262,6 +309,12 @@ service cloud.firestore {
       allow create, update, delete: if isValidId(methodId) && isAdmin();
     }
 
+    match /yemeni_wallets/{walletId} {
+      allow get: if isValidId(walletId) && (existing().isActive == true || isAdmin());
+      allow list: if resource.data.isActive == true || isAdmin();
+      allow create, update, delete: if isValidId(walletId) && isAdmin();
+    }
+
     match /shipping_methods/{methodId} {
       allow get: if isValidId(methodId) && (existing().isActive == true || isAdmin());
       allow list: if resource.data.isActive == true || isAdmin();
@@ -333,11 +386,42 @@ service cloud.firestore {
       allow delete: if isValidId(ticketId) && isAdmin();
     }
 
-    // 11. Loyalty Transactions (Owner read, Admin write)
+    // 10b. B2B Wholesale Quotes & Stock Alerts
+    match /b2b_quotes/{quoteId} {
+      allow get: if isValidId(quoteId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isValidId(quoteId) && isVerified() && isValidB2BQuote(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'pending';
+      allow update, delete: if isValidId(quoteId) && isAdmin();
+    }
+
+    match /stock_alerts/{alertId} {
+      allow get: if isValidId(alertId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isValidId(alertId) && isVerified() && isValidStockAlert(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'active';
+      allow update: if isValidId(alertId) && isAdmin();
+      allow delete: if isValidId(alertId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+    }
+
+    // 11. Loyalty Transactions (Owner read & atomic order redeem; Admin full manage)
     match /loyalty_transactions/{txId} {
       allow get: if isValidId(txId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
       allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-      allow create, update, delete: if isValidId(txId) && isAdmin();
+      allow create: if isValidId(txId) && (
+        isAdmin() ||
+        (isVerified() &&
+          incoming().userId == request.auth.uid &&
+          incoming().type == 'redeem' &&
+          incoming().points is number &&
+          incoming().points < 0 &&
+          incoming().orderId is string &&
+          isValidId(incoming().orderId) &&
+          existsAfter(/databases/$(database)/documents/orders/$(incoming().orderId)))
+      );
+      allow update, delete: if isValidId(txId) && isAdmin();
     }
 
     // 12. Notifications (Owner read, Admin write)

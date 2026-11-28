@@ -1,13 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Heart, Minus, Plus, ShieldCheck, ShoppingBag, Star, Truck, ZoomIn, X } from 'lucide-react';
+import { BellRing, Check, Heart, Minus, Plus, QrCode, Scale, ShieldCheck, ShoppingBag, Sparkles, Star, Truck, ZoomIn, X } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { useStoreData } from '../../contexts/StoreDataContext';
 import { pickLocalized, t } from '../../localization/translations';
 import { saveDocument } from '../../services/firestoreService';
-import { Review } from '../../types';
+import { Review, StockAlert } from '../../types';
 import { formatDateLocalized, formatMoney } from '../../utils/formatting';
 import { ProductCard } from '../../components/storefront/ProductCard';
+import { BatchQrSvg } from './BatchVerifyPage';
+
+const WEIGHT_UNITS = [
+  { id: '1g', grams: 1, labelAr: '1 جم', labelEn: '1g', labelId: '1g' },
+  { id: 'q_tola', grams: 2.916, labelAr: 'ربع تولة (2.9جم)', labelEn: '¼ Tola (2.9g)', labelId: '¼ Tola (2.9g)' },
+  { id: 'h_tola', grams: 5.832, labelAr: 'نصف تولة (5.8جم)', labelEn: '½ Tola (5.8g)', labelId: '½ Tola (5.8g)' },
+  { id: 'tola', grams: 11.664, labelAr: 'تولة كاملة (11.66جم)', labelEn: '1 Tola (11.66g)', labelId: '1 Tola (11.66g)' },
+  { id: 'oqiya', grams: 30, labelAr: 'أوقية (30جم)', labelEn: '1 Oqiya (30g)', labelId: '1 Oqiya (30g)' },
+  { id: '100g', grams: 100, labelAr: '100 جم ضيافة', labelEn: '100g Majlis', labelId: '100g Majlis' },
+];
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -16,6 +26,7 @@ export const ProductDetailPage: React.FC = () => {
     lang,
     currency,
     user,
+    userPrivate,
     loginWithGoogle,
     addToCart,
     wishlistIds,
@@ -36,6 +47,16 @@ export const ProductDetailPage: React.FC = () => {
   const [zoomOpen, setZoomOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
 
+  // Interactive Tola/Oqiya calculator
+  const [calcUnitId, setCalcUnitId] = useState<string>('tola');
+
+  // Back-in-stock alert
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [alertEmail, setAlertEmail] = useState('');
+  const [alertPhone, setAlertPhone] = useState('');
+  const [alertSaving, setAlertSaving] = useState(false);
+  const [alertSubmitted, setAlertSubmitted] = useState(false);
+
   // Review form
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
@@ -46,9 +67,15 @@ export const ProductDetailPage: React.FC = () => {
       setSelectedVariantSku(product.variants?.[0]?.sku);
       setSelectedImageIdx(0);
       setQuantity(1);
+      setAlertSubmitted(false);
       trackRecentlyViewed(product.id);
     }
   }, [product?.id]);
+
+  useEffect(() => {
+    if (user?.email && !alertEmail) setAlertEmail(user.email);
+    if (userPrivate?.phone && !alertPhone) setAlertPhone(userPrivate.phone);
+  }, [user, userPrivate]);
 
   if (!product) {
     return (
@@ -71,6 +98,19 @@ export const ProductDetailPage: React.FC = () => {
     ? Math.min(activeVariant.stockQty, Math.max(0, product.stockQty - product.reservedQty))
     : Math.max(0, product.stockQty - product.reservedQty);
 
+  const baseGrams = Math.max(
+    1,
+    Number(activeVariant?.weightGrams || product.weightGrams || activeVariant?.volumeMl || product.volumeMl || 12)
+  );
+  const selectedWeightPreset = WEIGHT_UNITS.find((u) => u.id === calcUnitId) || WEIGHT_UNITS[3];
+  const calcEstimatedUSD = Number(((displayPriceUSD / baseGrams) * selectedWeightPreset.grams).toFixed(2));
+  const isLiquidUnit = Boolean((activeVariant?.volumeMl || product.volumeMl) && !(activeVariant?.weightGrams || product.weightGrams));
+  const estimatedSessions = isLiquidUnit
+    ? Math.max(12, Math.round(selectedWeightPreset.grams * 18))
+    : Math.max(3, Math.round(selectedWeightPreset.grams * 1.6));
+
+  const batchCode = product.attributes?.batchNumber || product.sku;
+
   const productReviews = reviews.filter((r) => r.productId === product.id && r.status === 'approved');
   const related = products.filter((p) => p.id !== product.id && p.categoryId === product.categoryId).slice(0, 3);
   const recent = recentlyViewedIds
@@ -80,6 +120,40 @@ export const ProductDetailPage: React.FC = () => {
     .slice(0, 3);
 
   const isWishlisted = wishlistIds.includes(product.id);
+
+  const handleStockAlertSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) {
+      await loginWithGoogle();
+      return;
+    }
+    if (!alertEmail.trim()) return;
+    setAlertSaving(true);
+    try {
+      const now = new Date().toISOString();
+      const id = `sa_${user.uid.slice(0, 8)}_${product.id}_${Date.now()}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const alertDoc: StockAlert = {
+        id,
+        userId: user.uid,
+        productId: product.id,
+        productSku: displaySku,
+        email: alertEmail.trim(),
+        ...(alertPhone.trim() ? { phone: alertPhone.trim() } : {}),
+        status: 'active',
+        createdAt: now,
+      };
+      await saveDocument('stock_alerts', id, alertDoc as unknown as Record<string, unknown>);
+      setAlertSubmitted(true);
+      showToast(
+        lang === 'ar'
+          ? 'تم تسجيل تنبيهك! سنبلغك فور توفر الحصاد الجديد.'
+          : 'Alert registered! You will be notified when this harvest returns.',
+        'success'
+      );
+    } finally {
+      setAlertSaving(false);
+    }
+  };
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -187,6 +261,24 @@ export const ProductDetailPage: React.FC = () => {
               ))}
             </div>
           )}
+
+          {/* Batch Authenticity QR Certificate */}
+          <div className="p-4 bg-[#FFFFFF] dark:bg-[#29221D] border border-[#603512]/15 dark:border-[#EBD6A4]/15 flex items-center gap-4">
+            <BatchQrSvg value={`ZAWAKI-VERIFY:${batchCode}`} size={84} />
+            <div className="space-y-1.5 text-xs min-w-0">
+              <div className="inline-flex items-center gap-1.5 font-semibold text-[#603512] dark:text-[#EBD6A4]">
+                <QrCode className="w-3.5 h-3.5" />
+                <span>{lang === 'ar' ? 'شهادة تتبع التشغيلة QR' : 'QR Batch Authenticity Certificate'}</span>
+              </div>
+              <p className="font-mono opacity-80 truncate">{batchCode}</p>
+              <Link
+                to={`/${lang}/verify/${encodeURIComponent(batchCode)}`}
+                className="inline-block underline text-[#603512] dark:text-[#EBD6A4] font-medium"
+              >
+                {lang === 'ar' ? 'افحص سجل الأصالة الكامل ←' : 'Verify Harvest Provenance →'}
+              </Link>
+            </div>
+          </div>
         </div>
 
         {/* Right Purchase Panel */}
@@ -218,6 +310,25 @@ export const ProductDetailPage: React.FC = () => {
             </div>
           </div>
 
+          {/* Discovery Sample Kit Voucher Callout */}
+          {product.isDiscoveryKit && (
+            <div className="p-4 bg-[#351A0C] text-[#F6F1E7] border border-[#EBD6A4]/30 flex items-start gap-3 text-xs">
+              <Sparkles className="w-4 h-4 text-[#EBD6A4] shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="font-semibold text-[#EBD6A4]">
+                  {lang === 'ar'
+                    ? 'قسيمة تعويضية مدمجة بقيمة 15 دولار — DISCOVER15'
+                    : 'Includes $15 Full-Bottle Credit Voucher — DISCOVER15'}
+                </p>
+                <p className="opacity-85">
+                  {lang === 'ar'
+                    ? 'اختبر الروائح ثم استخدم الرمز DISCOVER15 عند شراء أي عبوة أو عود كامل لاحقاً.'
+                    : 'Sample the collection first, then redeem DISCOVER15 on your next full-size harvest order.'}
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Variants */}
           {product.variants && product.variants.length > 0 && (
             <div className="space-y-2.5">
@@ -248,6 +359,49 @@ export const ProductDetailPage: React.FC = () => {
               </div>
             </div>
           )}
+
+          {/* Interactive Weight, Tola & Oqiya Calculator */}
+          <div className="p-4 bg-[#FFFFFF] dark:bg-[#29221D] border border-[#603512]/15 dark:border-[#EBD6A4]/15 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#603512] dark:text-[#EBD6A4]">
+                <Scale className="w-4 h-4" />
+                <span>{t(lang, 'weightCalculator')}</span>
+              </div>
+              <span className="text-[11px] font-mono opacity-65">1 Tola = 11.664g · 1 Oqiya = 30g</span>
+            </div>
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+              {WEIGHT_UNITS.map((u) => {
+                const active = calcUnitId === u.id;
+                return (
+                  <button
+                    key={u.id}
+                    type="button"
+                    onClick={() => setCalcUnitId(u.id)}
+                    className={`px-2 py-2 text-[11px] font-medium border transition-colors ${
+                      active
+                        ? 'bg-[#351A0C] text-[#EBD6A4] border-[#351A0C]'
+                        : 'border-[#603512]/20 hover:border-[#603512]'
+                    }`}
+                  >
+                    {lang === 'ar' ? u.labelAr : lang === 'id' ? u.labelId : u.labelEn}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="pt-2 border-t border-[#603512]/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div>
+                <span className="opacity-70">{lang === 'ar' ? 'القيمة التقديرية للوزن:' : 'Estimated Weight Value:'} </span>
+                <strong className="font-mono text-[#603512] dark:text-[#EBD6A4]">
+                  {formatMoney(calcEstimatedUSD, currency, settings.exchangeRates, lang)}
+                </strong>
+              </div>
+              <span className="font-mono text-[11px] opacity-75">
+                {lang === 'ar'
+                  ? `≈ ${estimatedSessions} جلسة تبخير / استخدام`
+                  : `≈ ${estimatedSessions} ember / wear sessions`}
+              </span>
+            </div>
+          </div>
 
           {/* Quantity & Actions */}
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -303,6 +457,66 @@ export const ProductDetailPage: React.FC = () => {
             </button>
           </div>
 
+          {/* Back-in-Stock / Rare Harvest Alert Widget */}
+          {(availableStock <= 0 || alertOpen) ? (
+            <form
+              onSubmit={handleStockAlertSubmit}
+              className="p-5 bg-[#FFFFFF] dark:bg-[#29221D] border border-[#603512]/25 space-y-3 text-xs"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 font-semibold text-[#603512] dark:text-[#EBD6A4]">
+                  <BellRing className="w-4 h-4" />
+                  <span>{t(lang, 'notifyBackInStock')}</span>
+                </div>
+                {availableStock > 0 && (
+                  <button type="button" onClick={() => setAlertOpen(false)} className="opacity-60 hover:opacity-100">
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+              {alertSubmitted ? (
+                <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-medium py-1">
+                  <Check className="w-4 h-4" />
+                  <span>{lang === 'ar' ? 'تم تفعيل تنبيه التوفر لهذا الصنف.' : 'You are subscribed to harvest restock alerts.'}</span>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input
+                    type="email"
+                    required
+                    value={alertEmail}
+                    onChange={(e) => setAlertEmail(e.target.value)}
+                    placeholder="Email"
+                    className="p-2.5 border border-[#603512]/20 bg-transparent focus:outline-none"
+                  />
+                  <input
+                    type="tel"
+                    value={alertPhone}
+                    onChange={(e) => setAlertPhone(e.target.value)}
+                    placeholder={lang === 'ar' ? 'رقم الواتساب (اختياري)' : 'WhatsApp (optional)'}
+                    className="p-2.5 border border-[#603512]/20 bg-transparent focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={alertSaving}
+                    className="py-2.5 px-4 bg-[#351A0C] text-[#EBD6A4] font-semibold hover:bg-[#603512]"
+                  >
+                    {user ? (lang === 'ar' ? 'تفعيل التنبيه' : 'Notify Me') : t(lang, 'signInGoogle')}
+                  </button>
+                </div>
+              )}
+            </form>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setAlertOpen(true)}
+              className="inline-flex items-center gap-1.5 text-xs text-[#603512] dark:text-[#EBD6A4] hover:underline"
+            >
+              <BellRing className="w-3.5 h-3.5" />
+              <span>{lang === 'ar' ? 'تنبيهي عند وصول دفعة حصاد جديدة من هذا النوع' : 'Alert me when next seasonal harvest arrives'}</span>
+            </button>
+          )}
+
           {/* Full Description */}
           <div className="pt-4 border-t border-[#603512]/12 dark:border-[#EBD6A4]/12 space-y-2">
             <h2 className="text-base font-semibold">{lang === 'ar' ? 'الوصف الكامل' : lang === 'id' ? 'Deskripsi Lengkap' : 'Olfactory Narrative'}</h2>
@@ -334,10 +548,10 @@ export const ProductDetailPage: React.FC = () => {
                 <p className="font-semibold">{t(lang, 'shippingInfo')}</p>
                 <p className="opacity-70">
                   {lang === 'ar'
-                    ? 'شحن مؤمّن ومغلف حرارياً خلال 24 ساعة من تأكيد السداد.'
+                    ? 'شحن مؤمّن ومغلف حرارياً لليمن ودول الخليج خلال 24 ساعة.'
                     : lang === 'id'
                       ? 'Pengiriman berasuransi dalam 24 jam setelah verifikasi.'
-                      : 'Climate-protected dispatch within 24 hours of confirmation.'}
+                      : 'Climate-protected Yemen & GCC dispatch within 24 hours.'}
                 </p>
               </div>
             </div>

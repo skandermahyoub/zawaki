@@ -1,5 +1,5 @@
 export type Lang = 'ar' | 'en' | 'id';
-export type CurrencyCode = 'USD' | 'YER' | 'IDR';
+export type CurrencyCode = 'YER' | 'USD' | 'SAR' | 'AED' | 'OMR' | 'BHD' | 'QAR' | 'KWD' | 'IDR';
 
 export interface LocalizedText {
   ar: string;
@@ -72,6 +72,7 @@ export interface Product {
   isFeatured: boolean;
   isBestSeller: boolean;
   isNewArrival: boolean;
+  isDiscoveryKit?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -270,14 +271,19 @@ export interface Order {
   totalUSD: number;
   couponCode?: string;
   paymentMethodId: string;
+  yemeniWalletId?: string;
   paymentStatus: PaymentStatus;
   paymentReference?: string;
   paymentProofUrl?: string;
+  loyaltyPointsRedeemed?: number;
+  loyaltyDiscountUSD?: number;
   shippingMethodId?: string;
   trackingNumber?: string;
   status: OrderStatus;
   notes?: string;
   giftMessage?: string;
+  giftRecipientName?: string;
+  giftSealStyle?: string;
   timeline: OrderTimelineEvent[];
   createdAt: string;
   updatedAt: string;
@@ -665,6 +671,7 @@ export interface PublicSettings {
   contactEmail: string;
   contactPhone: string;
   whatsappNumber: string;
+  cartWhatsappNumber: string;
   corporateProfileTitle: LocalizedText;
   footerConfig: {
     showNewsletter: boolean;
@@ -673,6 +680,73 @@ export interface PublicSettings {
     copyrightId: string;
   };
   demoDataSeeded: boolean;
+}
+
+export type YemeniWalletProvider =
+  | 'kuraimi_mfloos'
+  | 'jawali'
+  | 'one_cash'
+  | 'cash'
+  | 'floosak'
+  | 'sabacash'
+  | 'mobile_money'
+  | 'mahfazati'
+  | 'pesa'
+  | 'jeeb';
+
+export interface YemeniWallet {
+  id: string;
+  provider: YemeniWalletProvider;
+  name: LocalizedText;
+  accountIdentifier: string;
+  merchantCode?: string;
+  accountHolder: string;
+  supportedCurrencies: CurrencyCode[];
+  instructions: LocalizedText;
+  isActive: boolean;
+  sortOrder: number;
+  feePercent?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface B2BQuoteItem {
+  productId: string;
+  sku: string;
+  name: string;
+  quantity: number;
+  unitPriceUSD: number;
+  discountedUnitPriceUSD: number;
+}
+
+export interface B2BQuote {
+  id: string;
+  quoteNumber: string;
+  userId: string;
+  companyName: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  country: string;
+  tier: 'silver_wholesale' | 'gold_hospitality' | 'royal_distributor';
+  estimatedTotalUSD: number;
+  items: B2BQuoteItem[];
+  notes?: string;
+  status: 'pending' | 'reviewed' | 'quoted' | 'approved' | 'declined';
+  adminResponse?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StockAlert {
+  id: string;
+  userId: string;
+  productId: string;
+  productSku: string;
+  email: string;
+  phone?: string;
+  status: 'active' | 'notified';
+  createdAt: string;
 }
 
 export interface CartItem {

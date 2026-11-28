@@ -2,13 +2,16 @@ import React, { useMemo, useState } from 'react';
 import { Download, Printer } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { useStoreData } from '../../contexts/StoreDataContext';
+import { pickLocalized } from '../../localization/translations';
 import { saveDocument, updateOrderAdmin } from '../../services/firestoreService';
-import { CustomerPublicProfile, LoyaltyTransaction, Order, OrderStatus, PaymentStatus } from '../../types';
+import { B2BQuote, CustomerPublicProfile, LoyaltyTransaction, Order, OrderStatus, PaymentStatus, YemeniWallet } from '../../types';
 import { downloadCsv, formatDateLocalized, formatMoney } from '../../utils/formatting';
 
 interface Props {
-  section: 'orders' | 'customers' | 'crm' | 'loyalty';
+  section: 'orders' | 'b2b_quotes' | 'customers' | 'crm' | 'loyalty';
   orders: Order[];
+  b2bQuotes: B2BQuote[];
+  yemeniWallets: YemeniWallet[];
   customers: CustomerPublicProfile[];
   loyaltyTransactions: LoyaltyTransaction[];
 }
@@ -34,6 +37,8 @@ const ORDER_STATUSES: OrderStatus[] = [
 export const AdminOrdersAndCustomers: React.FC<Props> = ({
   section,
   orders,
+  b2bQuotes,
+  yemeniWallets,
   customers,
   loyaltyTransactions,
 }) => {
@@ -43,6 +48,10 @@ export const AdminOrdersAndCustomers: React.FC<Props> = ({
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [trackingInput, setTrackingInput] = useState('');
+  const [proofZoomOpen, setProofZoomOpen] = useState(false);
+
+  // B2B Quote notes editor
+  const [quoteResponses, setQuoteResponses] = useState<Record<string, string>>({});
 
   // Loyalty manual grant
   const [loyaltyUid, setLoyaltyUid] = useState('');
@@ -62,6 +71,90 @@ export const AdminOrdersAndCustomers: React.FC<Props> = ({
     return map;
   }, [orders]);
 
+  if (section === 'b2b_quotes') {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-display font-semibold">
+          {lang === 'ar' ? 'طلبات عروض الجملة والضيافة B2B' : 'B2B Wholesale & Hospitality RFQs'}
+        </h1>
+        {b2bQuotes.length === 0 ? (
+          <div className="p-8 bg-[#FFFFFF] dark:bg-[#29221D] border border-[#603512]/15 text-xs opacity-70">
+            No B2B wholesale quote requests submitted yet.
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {b2bQuotes.map((q) => {
+              const respText = quoteResponses[q.id] ?? q.adminResponse ?? '';
+              return (
+                <div key={q.id} className="p-5 bg-[#FFFFFF] dark:bg-[#29221D] border border-[#603512]/15 space-y-3 text-xs">
+                  <div className="flex flex-wrap justify-between items-start gap-4 border-b border-[#603512]/10 pb-3">
+                    <div>
+                      <p className="font-mono font-semibold text-sm text-[#351A0C] dark:text-[#EBD6A4]">
+                        {q.quoteNumber} · {q.companyName}
+                      </p>
+                      <p className="opacity-75">
+                        {q.contactName} · {q.email} · {q.phone} · {q.country}
+                      </p>
+                      <p className="font-mono text-[11px] opacity-60 mt-0.5">
+                        Tier: {q.tier} · {formatDateLocalized(q.createdAt, lang)}
+                      </p>
+                    </div>
+                    <div className="text-end">
+                      <p className="text-base font-mono font-semibold text-[#603512] dark:text-[#EBD6A4]">
+                        {formatMoney(q.estimatedTotalUSD, currency, settings.exchangeRates, lang)}
+                      </p>
+                      <select
+                        value={q.status}
+                        onChange={async (e) => {
+                          const nextStatus = e.target.value as B2BQuote['status'];
+                          await saveDocument('b2b_quotes', q.id, { ...q, status: nextStatus, updatedAt: new Date().toISOString() }, `B2B quote ${q.quoteNumber} -> ${nextStatus}`);
+                          showToast('B2B quote status updated', 'success');
+                        }}
+                        className="mt-1 p-1.5 border border-[#603512]/25 bg-transparent"
+                      >
+                        {(['pending', 'reviewed', 'quoted', 'approved', 'declined'] as B2BQuote['status'][]).map((st) => (
+                          <option key={st} value={st} className="bg-white dark:bg-[#29221D]">{st}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    {q.items.map((it, idx) => (
+                      <div key={idx} className="flex justify-between opacity-85">
+                        <span>{it.sku} — {it.name} × {it.quantity}</span>
+                        <span className="font-mono">${(it.discountedUnitPriceUSD * it.quantity).toFixed(2)}</span>
+                      </div>
+                    ))}
+                    {q.notes && <p className="pt-2 italic opacity-75">Notes: {q.notes}</p>}
+                  </div>
+                  <div className="flex gap-2 pt-2">
+                    <input
+                      type="text"
+                      value={respText}
+                      onChange={(e) => setQuoteResponses((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                      placeholder="Proforma note / wholesale response..."
+                      className="flex-1 p-2 border border-[#603512]/20 bg-transparent"
+                    />
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await saveDocument('b2b_quotes', q.id, { ...q, adminResponse: respText, updatedAt: new Date().toISOString() }, `Updated response on ${q.quoteNumber}`);
+                        showToast('Response saved to B2B quote', 'success');
+                      }}
+                      className="px-4 py-2 bg-[#603512] text-[#F6F1E7] font-medium"
+                    >
+                      Save Response
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   if (section === 'orders') {
     const filtered = orders.filter((o) => {
       if (statusFilter !== 'all' && o.status !== statusFilter) return false;
@@ -75,6 +168,10 @@ export const AdminOrdersAndCustomers: React.FC<Props> = ({
       }
       return true;
     });
+
+    const selectedWallet = selectedOrder?.yemeniWalletId
+      ? yemeniWallets.find((w) => w.id === selectedOrder.yemeniWalletId)
+      : undefined;
 
     return (
       <div className="space-y-6">
@@ -153,6 +250,7 @@ export const AdminOrdersAndCustomers: React.FC<Props> = ({
                         onClick={() => {
                           setSelectedOrder(o);
                           setTrackingInput(o.trackingNumber || '');
+                          setProofZoomOpen(false);
                         }}
                         className="px-3 py-1 bg-[#603512] text-[#F6F1E7]"
                       >
@@ -184,17 +282,51 @@ export const AdminOrdersAndCustomers: React.FC<Props> = ({
                 </button>
               </div>
 
-              <div className="text-xs space-y-1">
+              <div className="text-xs space-y-1.5">
                 {selectedOrder.items.map((it, i) => (
                   <div key={i} className="flex justify-between py-1 border-b border-[#603512]/10">
                     <span>{it.sku} × {it.quantity}</span>
                     <span className="font-mono tabular-nums">${it.lineTotalUSD.toFixed(2)}</span>
                   </div>
                 ))}
+                {selectedWallet && (
+                  <p className="pt-2 font-medium text-[#603512] dark:text-[#EBD6A4]">
+                    Yemeni Digital Wallet: {pickLocalized(selectedWallet.name, lang)} ({selectedWallet.accountIdentifier})
+                  </p>
+                )}
                 {selectedOrder.paymentReference && (
-                  <p className="pt-2 font-mono text-[#603512] dark:text-[#EBD6A4]">
+                  <p className="font-mono text-[#603512] dark:text-[#EBD6A4]">
                     Payment Reference: {selectedOrder.paymentReference}
                   </p>
+                )}
+                {(selectedOrder.loyaltyPointsRedeemed || 0) > 0 && (
+                  <p className="font-mono text-emerald-700 dark:text-emerald-400">
+                    Loyalty Redeemed: {selectedOrder.loyaltyPointsRedeemed} pts (-${(selectedOrder.loyaltyDiscountUSD || 0).toFixed(2)})
+                  </p>
+                )}
+                {(selectedOrder.giftRecipientName || selectedOrder.giftSealStyle || selectedOrder.giftMessage) && (
+                  <div className="p-3 bg-[#F6F1E7]/50 dark:bg-[#1E1612] border border-[#603512]/15 space-y-1 mt-2">
+                    <p className="font-semibold">Gift & Wax Seal Personalization</p>
+                    {selectedOrder.giftRecipientName && <p>Recipient: {selectedOrder.giftRecipientName}</p>}
+                    {selectedOrder.giftSealStyle && <p>Wax Seal: {selectedOrder.giftSealStyle}</p>}
+                    {selectedOrder.giftMessage && <p>Message: "{selectedOrder.giftMessage}"</p>}
+                  </div>
+                )}
+                {selectedOrder.paymentProofUrl && (
+                  <div className="pt-2 space-y-1.5">
+                    <p className="font-semibold">Transfer Receipt Proof:</p>
+                    <button
+                      type="button"
+                      onClick={() => setProofZoomOpen((z) => !z)}
+                      className="block border border-[#603512]/25 p-1 bg-[#F6F1E7]/30"
+                    >
+                      <img
+                        src={selectedOrder.paymentProofUrl}
+                        alt="Payment Proof"
+                        className={proofZoomOpen ? 'max-h-[70vh] object-contain' : 'max-h-36 object-contain'}
+                      />
+                    </button>
+                  </div>
                 )}
               </div>
 

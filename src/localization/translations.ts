@@ -104,6 +104,66 @@ export const UI_DICT: Record<string, Record<Lang, string>> = {
     en: 'Initial Demonstration Data — Removable before production from General Settings',
     id: 'Data Demonstrasi Awal — Dapat dihapus sebelum produksi dari Pengaturan Umum',
   },
+  sendCartWhatsApp: {
+    ar: 'إرسال السلة عبر واتساب الطلبات',
+    en: 'Send Bag via Orders WhatsApp',
+    id: 'Kirim Tas via WhatsApp Pesanan',
+  },
+  whatsappConcierge: {
+    ar: 'واتساب الطلبات',
+    en: 'WhatsApp Orders',
+    id: 'WhatsApp Pesanan',
+  },
+  navB2B: {
+    ar: 'الجملة والضيافة B2B',
+    en: 'Wholesale & B2B',
+    id: 'Grosir & B2B',
+  },
+  navVerify: {
+    ar: 'تحقق من الأصالة QR',
+    en: 'Verify Batch QR',
+    id: 'Verifikasi Batch QR',
+  },
+  yemeniWalletsTitle: {
+    ar: 'المحافظ الرقمية اليمنية المعتمدة',
+    en: 'Yemeni Digital Wallets',
+    id: 'Dompet Digital Yaman',
+  },
+  weightCalculator: {
+    ar: 'حاسبة الوزن والتولة والأوقية',
+    en: 'Weight, Tola & Oqiya Calculator',
+    id: 'Kalkulator Berat, Tola & Oqiya',
+  },
+  notifyBackInStock: {
+    ar: 'أبلغني عند التوفر مجدداً',
+    en: 'Notify Me When Harvest Returns',
+    id: 'Kabari Saat Stok Tersedia',
+  },
+  redeemLoyalty: {
+    ar: 'استبدال نقاط الولاء',
+    en: 'Redeem Loyalty Points',
+    id: 'Tukarkan Poin Loyalitas',
+  },
+  uploadReceipt: {
+    ar: 'إرفاق صورة إشعار التحويل / الحوالة',
+    en: 'Upload Transfer Receipt Image',
+    id: 'Unggah Bukti Transfer',
+  },
+  giftPersonalization: {
+    ar: 'تخصيص الهدية والختم الشمعي',
+    en: 'Gift Monogram & Wax Seal',
+    id: 'Personalisasi Hadiah & Segel Lilin',
+  },
+  installApp: {
+    ar: 'تثبيت تطبيق زواكي',
+    en: 'Install ZAWAKI App',
+    id: 'Pasang Aplikasi ZAWAKI',
+  },
+  offlineNotice: {
+    ar: 'أنت تتصفح الآن في وضع عدم الاتصال بالإنترنت',
+    en: 'You are currently browsing in offline mode',
+    id: 'Anda sedang menjelajah dalam mode offline',
+  },
 };
 
 export function t(lang: Lang, key: string): string {

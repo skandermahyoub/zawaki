@@ -54,7 +54,17 @@ const AppContext = createContext<AppContextValue | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLangState] = useState<Lang>('ar');
-  const [currency, setCurrencyState] = useState<CurrencyCode>('USD');
+  const [currency, setCurrencyState] = useState<CurrencyCode>(() => {
+    try {
+      const saved = localStorage.getItem('zawaki_currency');
+      if (saved && ['YER', 'USD', 'SAR', 'AED', 'OMR', 'BHD', 'QAR', 'KWD'].includes(saved)) {
+        return saved as CurrencyCode;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return 'YER';
+  });
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -163,6 +173,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const setCurrency = useCallback((nextCurrency: CurrencyCode) => {
     setCurrencyState(nextCurrency);
+    try {
+      localStorage.setItem('zawaki_currency', nextCurrency);
+    } catch {
+      // ignore storage errors
+    }
   }, []);
 
   const toggleTheme = useCallback(() => {

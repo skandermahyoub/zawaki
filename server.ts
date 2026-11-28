@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
@@ -123,7 +124,8 @@ async function startServer() {
         couponCode?: string;
         shippingMethodId?: string;
         paymentMethodId?: string;
-        currency?: 'USD' | 'YER' | 'IDR';
+        currency?: string;
+        redeemPoints?: number;
       };
 
       const items = Array.isArray(body?.items) ? body.items : [];
@@ -133,14 +135,22 @@ async function startServer() {
       }
 
       const publicSettings = await fetchFirestoreDoc('settings/public', token);
-      const exchangeRates: Record<string, number> = (publicSettings?.exchangeRates as Record<string, number>) || {
-        USD: 1,
+      const exchangeRates: Record<string, number> = {
         YER: 535,
+        USD: 1,
+        SAR: 3.75,
+        AED: 3.6725,
+        OMR: 0.3845,
+        BHD: 0.376,
+        QAR: 3.64,
+        KWD: 0.307,
         IDR: 15850,
+        ...((publicSettings?.exchangeRates as Record<string, number>) || {}),
       };
       const defaultTaxRate = typeof publicSettings?.taxRate === 'number' ? publicSettings.taxRate : 0.05;
 
-      const currency = body.currency && ['USD', 'YER', 'IDR'].includes(body.currency) ? body.currency : 'USD';
+      const ALLOWED_CURRENCIES = ['YER', 'USD', 'SAR', 'AED', 'OMR', 'BHD', 'QAR', 'KWD', 'IDR'];
+      const currency = body.currency && ALLOWED_CURRENCIES.includes(body.currency) ? body.currency : 'YER';
       const exchangeRate = exchangeRates[currency] || 1;
 
       let subtotalUSD = 0;
@@ -279,7 +289,26 @@ async function startServer() {
         }
       }
 
-      const taxableBase = Math.max(0, subtotalUSD - discountUSD);
+      // Server-verified Loyalty Points Redemption (20 points = $1 USD)
+      let loyaltyPointsRedeemed = 0;
+      let loyaltyDiscountUSD = 0;
+      const requestedRedeem = Math.floor(Number(body.redeemPoints || 0));
+      if (requestedRedeem >= 20 && token) {
+        const verifiedUser = await verifyFirebaseIdToken(token);
+        if (verifiedUser?.emailVerified) {
+          const userDoc = await fetchFirestoreDoc(`users/${verifiedUser.uid}`, token);
+          const availablePoints = Math.floor(Number(userDoc?.loyaltyPoints || 0));
+          const maxPointsForOrder = Math.floor(Math.max(0, subtotalUSD - discountUSD) * 20);
+          const usable = Math.min(requestedRedeem, availablePoints, maxPointsForOrder);
+          const blocksOf20 = Math.floor(usable / 20);
+          if (blocksOf20 > 0) {
+            loyaltyPointsRedeemed = blocksOf20 * 20;
+            loyaltyDiscountUSD = Number((blocksOf20 * 1).toFixed(2));
+          }
+        }
+      }
+
+      const taxableBase = Math.max(0, subtotalUSD - discountUSD - loyaltyDiscountUSD);
       const taxUSD = Number((taxableBase * defaultTaxRate).toFixed(2));
       const totalUSD = Number((taxableBase + shippingUSD + paymentFeeUSD + taxUSD).toFixed(2));
 
@@ -287,6 +316,8 @@ async function startServer() {
         items: verifiedItems.map((i) => ({ p: i.productId, v: i.variantSku || '', q: i.quantity, u: i.unitPriceUSD })),
         subtotalUSD,
         discountUSD,
+        loyaltyPointsRedeemed,
+        loyaltyDiscountUSD,
         shippingUSD,
         taxUSD,
         totalUSD,
@@ -300,6 +331,8 @@ async function startServer() {
         exchangeRate,
         subtotalUSD,
         discountUSD,
+        loyaltyPointsRedeemed,
+        loyaltyDiscountUSD,
         shippingUSD: Number((shippingUSD + paymentFeeUSD).toFixed(2)),
         taxUSD,
         totalUSD,
@@ -398,7 +431,7 @@ ${text}
   // Multilingual Sitemap with hreflang
   app.get('/sitemap.xml', (req, res) => {
     const baseUrl = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
-    const paths = ['', '/shop', '/collections', '/about', '/journal', '/contact', '/scent-finder', '/gift-concierge'];
+    const paths = ['', '/shop', '/collections', '/about', '/journal', '/contact', '/scent-finder', '/gift-concierge', '/verify', '/b2b'];
     const langs = ['ar', 'en', 'id'];
     const urls = langs.flatMap((lang) =>
       paths.map((p) => {
@@ -458,9 +491,14 @@ ${text}
     res.send(Buffer.from(pdf, 'binary'));
   });
 
+  const httpServer = http.createServer(app);
+
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: process.env.DISABLE_HMR === 'true' ? false : { server: httpServer },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -473,7 +511,7 @@ ${text}
   }
 
   const PORT = 3000;
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`ZAWAKI server running on http://0.0.0.0:${PORT}`);
   });
 }

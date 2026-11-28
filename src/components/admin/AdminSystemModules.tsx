@@ -1,16 +1,18 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../../contexts/AppContext';
 import { useStoreData } from '../../contexts/StoreDataContext';
 import { saveDocument } from '../../services/firestoreService';
 import { clearDemoProductsAndReviews, seedZawakiDatabase } from '../../services/seedData';
 import {
   AuditLogRecord,
+  CurrencyCode,
   EmployeeRecord,
   IntegrationRecord,
   NotificationRecord,
   PublicSettings,
   RoleDefinition,
 } from '../../types';
+import { PRIMARY_CURRENCIES } from '../../utils/formatting';
 
 interface Props {
   section: 'employees' | 'roles' | 'notifications' | 'integrations' | 'settings';
@@ -37,6 +39,10 @@ export const AdminSystemModules: React.FC<Props> = ({
   const [empRole, setEmpRole] = useState(roles[0]?.id || 'store_manager');
   const [localSettings, setLocalSettings] = useState<PublicSettings>(settings);
   const [seedingBusy, setSeedingBusy] = useState(false);
+
+  useEffect(() => {
+    setLocalSettings(settings);
+  }, [settings]);
 
   if (section === 'employees') {
     return (
@@ -162,44 +168,108 @@ export const AdminSystemModules: React.FC<Props> = ({
   // General Settings + Demo Data Control + Audit Logs
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-display font-semibold">General Settings & Regional Configuration</h1>
+      <h1 className="text-2xl font-display font-semibold">
+        {lang === 'ar' ? 'الإعدادات العامة والعملات وأرقام الواتساب' : 'General Settings, Yemen/GCC Currencies & WhatsApp'}
+      </h1>
 
       <form
         onSubmit={async (e) => {
           e.preventDefault();
           await saveDocument('settings', 'public', localSettings as unknown as Record<string, unknown>, 'Updated global platform settings');
-          showToast('General settings saved', 'success');
+          showToast(lang === 'ar' ? 'تم حفظ الإعدادات بنجاح' : 'General settings saved', 'success');
         }}
-        className="p-6 bg-[#FFFFFF] dark:bg-[#29221D] border border-[#603512]/15 space-y-5 text-xs"
+        className="p-6 bg-[#FFFFFF] dark:bg-[#29221D] border border-[#603512]/15 space-y-6 text-xs"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label className="block mb-1">YER per 1 USD</label>
-            <input
-              type="number"
-              value={localSettings.exchangeRates.YER}
-              onChange={(e) =>
-                setLocalSettings({
-                  ...localSettings,
-                  exchangeRates: { ...localSettings.exchangeRates, YER: Number(e.target.value) },
-                })
-              }
-              className="w-full p-2 border border-[#603512]/20 bg-transparent font-mono"
-            />
+        {/* Dedicated WhatsApp & Contact Configuration */}
+        <div className="space-y-3">
+          <h2 className="text-sm font-semibold text-[#603512] dark:text-[#EBD6A4]">
+            {lang === 'ar' ? 'أرقام التواصل وواتساب السلة الشرائية' : 'WhatsApp & Concierge Desks'}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block mb-1 font-medium">
+                {lang === 'ar' ? 'رقم واتساب استلام السلة والطلبات *' : 'Cart & Orders WhatsApp Number *'}
+              </label>
+              <input
+                type="text"
+                required
+                value={localSettings.cartWhatsappNumber || ''}
+                onChange={(e) => setLocalSettings({ ...localSettings, cartWhatsappNumber: e.target.value })}
+                placeholder="+967770000108"
+                className="w-full p-2 border border-[#603512]/25 bg-transparent font-mono"
+              />
+            </div>
+            <div>
+              <label className="block mb-1 font-medium">
+                {lang === 'ar' ? 'رقم واتساب الاستفسارات العامة' : 'General Inquiries WhatsApp Number'}
+              </label>
+              <input
+                type="text"
+                value={localSettings.whatsappNumber}
+                onChange={(e) => setLocalSettings({ ...localSettings, whatsappNumber: e.target.value })}
+                className="w-full p-2 border border-[#603512]/20 bg-transparent font-mono"
+              />
+            </div>
+            <div>
+              <label className="block mb-1 font-medium">
+                {lang === 'ar' ? 'البريد الإلكتروني الرسمي' : 'Contact Email'}
+              </label>
+              <input
+                type="email"
+                value={localSettings.contactEmail}
+                onChange={(e) => setLocalSettings({ ...localSettings, contactEmail: e.target.value })}
+                className="w-full p-2 border border-[#603512]/20 bg-transparent"
+              />
+            </div>
           </div>
+        </div>
+
+        {/* 8 Yemen & GCC Exchange Rates relative to 1 USD */}
+        <div className="space-y-3 pt-4 border-t border-[#603512]/10">
+          <h2 className="text-sm font-semibold text-[#603512] dark:text-[#EBD6A4]">
+            {lang === 'ar' ? 'أسعار الصرف لليمن والخليج (لكل 1 دولار أمريكي)' : 'Yemen & GCC Exchange Rates (per 1 USD)'}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {PRIMARY_CURRENCIES.map((cm) => (
+              <div key={cm.code}>
+                <label className="block mb-1">
+                  {cm.code} — {lang === 'ar' ? cm.nameAr : cm.nameEn}
+                </label>
+                <input
+                  type="number"
+                  step="0.0001"
+                  value={localSettings.exchangeRates[cm.code] ?? 1}
+                  onChange={(e) =>
+                    setLocalSettings({
+                      ...localSettings,
+                      exchangeRates: {
+                        ...localSettings.exchangeRates,
+                        [cm.code]: Number(e.target.value),
+                      },
+                    })
+                  }
+                  className="w-full p-2 border border-[#603512]/20 bg-transparent font-mono"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Storefront Defaults */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[#603512]/10">
           <div>
-            <label className="block mb-1">IDR per 1 USD</label>
-            <input
-              type="number"
-              value={localSettings.exchangeRates.IDR}
-              onChange={(e) =>
-                setLocalSettings({
-                  ...localSettings,
-                  exchangeRates: { ...localSettings.exchangeRates, IDR: Number(e.target.value) },
-                })
-              }
-              className="w-full p-2 border border-[#603512]/20 bg-transparent font-mono"
-            />
+            <label className="block mb-1">{lang === 'ar' ? 'العملة الافتراضية' : 'Default Currency'}</label>
+            <select
+              value={localSettings.defaultCurrency}
+              onChange={(e) => setLocalSettings({ ...localSettings, defaultCurrency: e.target.value as CurrencyCode })}
+              className="w-full p-2 border border-[#603512]/20 bg-transparent"
+            >
+              {PRIMARY_CURRENCIES.map((cm) => (
+                <option key={cm.code} value={cm.code} className="bg-white dark:bg-[#29221D]">
+                  {cm.code} — {lang === 'ar' ? cm.nameAr : cm.nameEn}
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="block mb-1">Tax Rate (e.g. 0.05 = 5%)</label>
@@ -225,27 +295,10 @@ export const AdminSystemModules: React.FC<Props> = ({
               <option value="solid">Solid</option>
             </select>
           </div>
-          <div>
-            <label className="block mb-1">Contact Email</label>
-            <input
-              type="email"
-              value={localSettings.contactEmail}
-              onChange={(e) => setLocalSettings({ ...localSettings, contactEmail: e.target.value })}
-              className="w-full p-2 border border-[#603512]/20 bg-transparent"
-            />
-          </div>
-          <div>
-            <label className="block mb-1">WhatsApp Number</label>
-            <input
-              type="text"
-              value={localSettings.whatsappNumber}
-              onChange={(e) => setLocalSettings({ ...localSettings, whatsappNumber: e.target.value })}
-              className="w-full p-2 border border-[#603512]/20 bg-transparent font-mono"
-            />
-          </div>
         </div>
+
         <button type="submit" className="px-5 py-2.5 bg-[#603512] text-[#F6F1E7] font-medium">
-          Save Settings
+          {lang === 'ar' ? 'حفظ الإعدادات' : 'Save Settings'}
         </button>
       </form>
 

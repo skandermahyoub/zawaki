@@ -4,7 +4,9 @@ import { useApp } from '../../contexts/AppContext';
 import { useStoreData } from '../../contexts/StoreDataContext';
 import { LANGUAGES, t } from '../../localization/translations';
 import { CurrencyCode, Lang } from '../../types';
+import { PRIMARY_CURRENCIES } from '../../utils/formatting';
 import { BrandLogo } from '../BrandLogo';
+import { PWAInstallButton } from '../PWAInstallButton';
 
 export const StoreFooter: React.FC = () => {
   const { lang, setLang, currency, setCurrency, showToast } = useApp();
@@ -62,6 +64,9 @@ export const StoreFooter: React.FC = () => {
             <p className="text-xs text-[#EBD6A4] tracking-wide">
               {lang === 'ar' ? settings.taglineAr : lang === 'id' ? settings.taglineId : settings.taglineEn}
             </p>
+            <div className="pt-2">
+              <PWAInstallButton />
+            </div>
           </div>
 
           {/* Discover */}
@@ -75,6 +80,8 @@ export const StoreFooter: React.FC = () => {
               <li><Link to={`/${lang}/journal`} className="hover:text-[#EBD6A4] transition-colors">{t(lang, 'navJournal')}</Link></li>
               <li><Link to={`/${lang}/scent-finder`} className="hover:text-[#EBD6A4] transition-colors">{t(lang, 'scentFinder')}</Link></li>
               <li><Link to={`/${lang}/gift-concierge`} className="hover:text-[#EBD6A4] transition-colors">{t(lang, 'giftConcierge')}</Link></li>
+              <li><Link to={`/${lang}/verify`} className="hover:text-[#EBD6A4] transition-colors">{t(lang, 'navVerify')}</Link></li>
+              <li><Link to={`/${lang}/b2b`} className="hover:text-[#EBD6A4] transition-colors">{t(lang, 'navB2B')}</Link></li>
             </ul>
           </div>
 
@@ -140,7 +147,7 @@ export const StoreFooter: React.FC = () => {
         <div className="pt-8 border-t border-[#EBD6A4]/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#F6F1E7]/70">
           <p>{copyright}</p>
           <div className="flex flex-wrap items-center gap-4">
-            <span>COD · Bank Transfer · Digital Wallets</span>
+            <span>COD · Yemeni Digital Wallets · Bank Transfer</span>
             <div className="flex items-center gap-2">
               {LANGUAGES.map((l) => (
                 <button
@@ -163,9 +170,11 @@ export const StoreFooter: React.FC = () => {
               onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
               className="bg-[#29221D] border border-[#EBD6A4]/25 px-2 py-1 font-mono text-[#EBD6A4] focus:outline-none"
             >
-              <option value="USD">USD</option>
-              <option value="YER">YER</option>
-              <option value="IDR">IDR</option>
+              {PRIMARY_CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.code} — {lang === 'ar' ? c.nameAr : lang === 'id' ? c.nameId : c.nameEn}
+                </option>
+              ))}
             </select>
           </div>
         </div>

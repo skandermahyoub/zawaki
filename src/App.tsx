@@ -12,6 +12,8 @@ import { StorefrontLayout } from './layouts/StorefrontLayout';
 import { AdminPage } from './pages/admin/AdminPage';
 import { AboutPage } from './pages/storefront/AboutPage';
 import { AccountPage } from './pages/storefront/AccountPage';
+import { B2BPortalPage } from './pages/storefront/B2BPortalPage';
+import { BatchVerifyPage } from './pages/storefront/BatchVerifyPage';
 import { CheckoutPage } from './pages/storefront/CheckoutPage';
 import { CollectionsPage } from './pages/storefront/CollectionsPage';
 import {
@@ -37,7 +39,7 @@ const ToastBanner: React.FC = () => {
         : 'bg-[#29221D] text-[#F6F1E7] border-[#EBD6A4]/25';
 
   return (
-    <div className="fixed bottom-5 end-5 z-[60] max-w-sm pointer-events-none">
+    <div className="fixed bottom-16 lg:bottom-5 end-5 z-[60] max-w-sm pointer-events-none">
       <div className={`px-4 py-3 text-xs font-medium border shadow-xl ${toneStyle}`}>
         {toast.message}
       </div>
@@ -69,6 +71,9 @@ export default function App() {
                 <Route path="contact" element={<ContactPage />} />
                 <Route path="scent-finder" element={<ScentFinderPage />} />
                 <Route path="gift-concierge" element={<GiftConciergePage />} />
+                <Route path="verify" element={<BatchVerifyPage />} />
+                <Route path="verify/:batchNumber" element={<BatchVerifyPage />} />
+                <Route path="b2b" element={<B2BPortalPage />} />
                 <Route path="page/:pageSlug" element={<CmsLegalPage />} />
               </Route>
 

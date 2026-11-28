@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
-import { Plus } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { BellRing, Camera, Plus, QrCode, X } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { useStoreData } from '../../contexts/StoreDataContext';
 import { pickLocalized } from '../../localization/translations';
 import { saveDocument } from '../../services/firestoreService';
-import { InventoryMovement, PurchaseOrder, ShippingMethod, Supplier, Warehouse } from '../../types';
+import { InventoryMovement, PurchaseOrder, ShippingMethod, StockAlert, Supplier, Warehouse } from '../../types';
 import { formatDateLocalized, formatMoney } from '../../utils/formatting';
 
 interface Props {
@@ -14,6 +14,7 @@ interface Props {
   suppliers: Supplier[];
   purchaseOrders: PurchaseOrder[];
   shippingMethods: ShippingMethod[];
+  stockAlerts: StockAlert[];
 }
 
 export const AdminOperationsModules: React.FC<Props> = ({
@@ -23,6 +24,7 @@ export const AdminOperationsModules: React.FC<Props> = ({
   suppliers,
   purchaseOrders,
   shippingMethods,
+  stockAlerts,
 }) => {
   const { lang, currency, user, showToast } = useApp();
   const { products, settings } = useStoreData();
@@ -33,6 +35,12 @@ export const AdminOperationsModules: React.FC<Props> = ({
   const [adjQty, setAdjQty] = useState(10);
   const [adjBatch, setAdjBatch] = useState('');
   const [adjReason, setAdjReason] = useState('Stock receipt / batch verification');
+
+  // Camera Barcode / Rapid SKU Scanner state
+  const [scanInput, setScanInput] = useState('');
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
   const [supName, setSupName] = useState('');
   const [supCompany, setSupCompany] = useState('');
@@ -50,10 +58,151 @@ export const AdminOperationsModules: React.FC<Props> = ({
   const [shipNameEn, setShipNameEn] = useState('');
   const [shipRate, setShipRate] = useState(20);
 
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    setCameraOpen(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+      }
+    };
+  }, []);
+
+  const handleMatchedBarcode = (code: string) => {
+    const clean = code.trim().toUpperCase();
+    if (!clean) return;
+    const found = products.find(
+      (p) =>
+        p.sku.toUpperCase() === clean ||
+        (p.barcode && p.barcode.toUpperCase() === clean) ||
+        (p.attributes?.batchNumber && p.attributes.batchNumber.toUpperCase() === clean) ||
+        p.variants?.some((v) => v.sku.toUpperCase() === clean)
+    );
+    if (found) {
+      setAdjProductId(found.id);
+      if (found.attributes?.batchNumber) setAdjBatch(found.attributes.batchNumber);
+      showToast(`Matched: ${found.sku} — ${pickLocalized(found.translations, lang).name}`, 'success');
+    } else {
+      showToast(`No SKU/barcode match for "${clean}"`, 'error');
+    }
+  };
+
+  const startBarcodeScanner = async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      showToast('Camera API unavailable on this browser; use rapid SKU input.', 'error');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      streamRef.current = stream;
+      setCameraOpen(true);
+      setTimeout(async () => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play().catch(() => undefined);
+        }
+        const Detector = (window as unknown as { BarcodeDetector?: new (opts?: { formats?: string[] }) => { detect: (el: HTMLVideoElement) => Promise<{ rawValue: string }[]> } }).BarcodeDetector;
+        if (!Detector) {
+          showToast('Live BarcodeDetector API not supported on this device; enter code manually.', 'info');
+          return;
+        }
+        const detector = new Detector({ formats: ['qr_code', 'ean_13', 'code_128', 'upc_a'] });
+        const tick = async () => {
+          if (!streamRef.current || !videoRef.current) return;
+          try {
+            const codes = await detector.detect(videoRef.current);
+            if (codes.length > 0 && codes[0].rawValue) {
+              const raw = codes[0].rawValue.replace('ZAWAKI-VERIFY:', '');
+              setScanInput(raw);
+              handleMatchedBarcode(raw);
+              stopCamera();
+              return;
+            }
+          } catch {
+            // continue scanning
+          }
+          if (streamRef.current) {
+            requestAnimationFrame(tick);
+          }
+        };
+        requestAnimationFrame(tick);
+      }, 150);
+    } catch {
+      showToast('Camera permission denied or unavailable.', 'error');
+    }
+  };
+
   if (section === 'inventory') {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-display font-semibold">Inventory & Batch Movement Control</h1>
+        <h1 className="text-2xl font-display font-semibold">Inventory, Barcode Scanner & Batch Control</h1>
+
+        {/* Mobile Camera Barcode & Rapid SKU Scanner */}
+        <div className="p-5 bg-[#FFFFFF] dark:bg-[#29221D] border border-[#603512]/15 space-y-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 font-semibold text-[#603512] dark:text-[#EBD6A4]">
+              <QrCode className="w-4 h-4" />
+              <span>{lang === 'ar' ? 'ماسح الباركود بالكاميرا ورمز SKU السريع' : 'Camera Barcode & Rapid SKU Lookup'}</span>
+            </div>
+            <div className="flex gap-2">
+              {!cameraOpen ? (
+                <button
+                  type="button"
+                  onClick={startBarcodeScanner}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#351A0C] text-[#EBD6A4]"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>{lang === 'ar' ? 'فتح الكاميرا للمسح' : 'Scan with Camera'}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={stopCamera}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-800 text-white"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>{lang === 'ar' ? 'إغلاق الكاميرا' : 'Stop Camera'}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={scanInput}
+              onChange={(e) => setScanInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleMatchedBarcode(scanInput);
+                }
+              }}
+              placeholder={lang === 'ar' ? 'امسح أو اكتب الباركود / SKU / رقم التشغيلة...' : 'Scan or type Barcode / SKU / Batch #...'}
+              className="flex-1 p-2 border border-[#603512]/20 bg-transparent font-mono"
+            />
+            <button
+              type="button"
+              onClick={() => handleMatchedBarcode(scanInput)}
+              className="px-4 py-2 bg-[#603512] text-[#F6F1E7] font-medium"
+            >
+              {lang === 'ar' ? 'تحديد الصنف' : 'Lookup'}
+            </button>
+          </div>
+
+          {cameraOpen && (
+            <div className="max-w-sm border border-[#603512]/30 overflow-hidden bg-black">
+              <video ref={videoRef} playsInline muted className="w-full aspect-video object-cover" />
+            </div>
+          )}
+        </div>
+
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -71,7 +220,7 @@ export const AdminOperationsModules: React.FC<Props> = ({
               warehouseId: adjWarehouseId,
               type: adjType,
               quantity: delta,
-              batchNumber: adjBatch || undefined,
+              ...(adjBatch.trim() ? { batchNumber: adjBatch.trim() } : {}),
               reason: adjReason,
               createdBy: user?.email || 'admin',
               createdAt: now,
@@ -120,6 +269,43 @@ export const AdminOperationsModules: React.FC<Props> = ({
               ))}
             </tbody>
           </table>
+        </div>
+
+        {/* Back-in-Stock Alerts Queue */}
+        <div className="bg-[#FFFFFF] dark:bg-[#29221D] border border-[#603512]/15 p-5 space-y-3">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#603512] dark:text-[#EBD6A4]">
+            <BellRing className="w-4 h-4" />
+            <span>{lang === 'ar' ? `تنبيهات توفر المخزون (${stockAlerts.length})` : `Back-in-Stock Harvest Alerts (${stockAlerts.length})`}</span>
+          </div>
+          {stockAlerts.length === 0 ? (
+            <p className="text-xs opacity-65">No active restock alert subscriptions yet.</p>
+          ) : (
+            <div className="divide-y divide-[#603512]/10 text-xs">
+              {stockAlerts.map((al) => (
+                <div key={al.id} className="py-2.5 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="font-mono font-semibold">{al.productSku}</p>
+                    <p className="opacity-75">{al.email}{al.phone ? ` · ${al.phone}` : ''}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono uppercase px-2 py-0.5 border border-[#603512]/20">{al.status}</span>
+                    {al.status === 'active' && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await saveDocument('stock_alerts', al.id, { ...al, status: 'notified' });
+                          showToast('Alert marked as notified', 'success');
+                        }}
+                        className="px-2.5 py-1 bg-[#351A0C] text-[#EBD6A4]"
+                      >
+                        Mark Notified
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     );

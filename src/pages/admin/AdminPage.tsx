@@ -26,6 +26,7 @@ import {
 import {
   Account,
   AuditLogRecord,
+  B2BQuote,
   BankAccount,
   CustomerPublicProfile,
   EmployeeRecord,
@@ -38,6 +39,7 @@ import {
   Order,
   PurchaseOrder,
   RoleDefinition,
+  StockAlert,
   Supplier,
   SupportTicket,
   Wallet,
@@ -57,6 +59,7 @@ export const AdminPage: React.FC = () => {
     articles,
     reviews,
     paymentMethods,
+    yemeniWallets,
     shippingMethods,
     campaigns,
     pages,
@@ -66,6 +69,8 @@ export const AdminPage: React.FC = () => {
   const [activeSection, setActiveSection] = useState<AdminSectionId>('dashboard');
 
   const [orders, setOrders] = useState<Order[]>([]);
+  const [b2bQuotes, setB2bQuotes] = useState<B2BQuote[]>([]);
+  const [stockAlerts, setStockAlerts] = useState<StockAlert[]>([]);
   const [customers, setCustomers] = useState<CustomerPublicProfile[]>([]);
   const [loyaltyTransactions, setLoyaltyTransactions] = useState<LoyaltyTransaction[]>([]);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
@@ -109,6 +114,8 @@ export const AdminPage: React.FC = () => {
     };
 
     sub<Order>('orders', setOrders, 'createdAt');
+    sub<B2BQuote>('b2b_quotes', setB2bQuotes, 'createdAt');
+    sub<StockAlert>('stock_alerts', setStockAlerts, 'createdAt');
     unsubs.push(
       onSnapshot(
         query(collection(db, 'users')),
@@ -188,6 +195,7 @@ export const AdminPage: React.FC = () => {
           />
         );
       case 'orders':
+      case 'b2b_quotes':
       case 'customers':
       case 'crm':
       case 'loyalty':
@@ -195,6 +203,8 @@ export const AdminPage: React.FC = () => {
           <AdminOrdersAndCustomers
             section={activeSection}
             orders={orders}
+            b2bQuotes={b2bQuotes}
+            yemeniWallets={yemeniWallets}
             customers={customers}
             loyaltyTransactions={loyaltyTransactions}
           />
@@ -212,9 +222,11 @@ export const AdminPage: React.FC = () => {
             suppliers={effectiveSuppliers}
             purchaseOrders={purchaseOrders}
             shippingMethods={shippingMethods}
+            stockAlerts={stockAlerts}
           />
         );
       case 'accounting':
+      case 'yemeni_wallets':
       case 'wallets':
       case 'bank_accounts':
       case 'payments':
@@ -225,6 +237,7 @@ export const AdminPage: React.FC = () => {
             journalEntries={effectiveJournalEntries}
             expenses={expenses}
             wallets={effectiveWallets}
+            yemeniWallets={yemeniWallets}
             bankAccounts={effectiveBankAccounts}
             paymentMethods={paymentMethods}
           />

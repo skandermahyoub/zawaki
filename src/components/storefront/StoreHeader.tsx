@@ -16,8 +16,9 @@ import { useApp } from '../../contexts/AppContext';
 import { useStoreData } from '../../contexts/StoreDataContext';
 import { LANGUAGES, pickLocalized, t } from '../../localization/translations';
 import { CurrencyCode, Lang } from '../../types';
-import { formatMoney } from '../../utils/formatting';
+import { formatMoney, PRIMARY_CURRENCIES } from '../../utils/formatting';
 import { BrandLogo } from '../BrandLogo';
+import { PWAInstallButton } from '../PWAInstallButton';
 
 export const StoreHeader: React.FC = () => {
   const { lang, setLang, currency, setCurrency, theme, toggleTheme, user, isAdmin, cart, setCartOpen, wishlistIds } =
@@ -185,9 +186,11 @@ export const StoreHeader: React.FC = () => {
                 onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
                 className="bg-transparent text-xs font-mono px-2 py-1.5 text-[#29221D] dark:text-[#F6F1E7] focus:outline-none cursor-pointer"
               >
-                <option value="USD" className="bg-[#FFFFFF] dark:bg-[#29221D]">USD</option>
-                <option value="YER" className="bg-[#FFFFFF] dark:bg-[#29221D]">YER</option>
-                <option value="IDR" className="bg-[#FFFFFF] dark:bg-[#29221D]">IDR</option>
+                {PRIMARY_CURRENCIES.map((c) => (
+                  <option key={c.code} value={c.code} className="bg-[#FFFFFF] dark:bg-[#29221D]">
+                    {c.code === 'YER' ? (lang === 'ar' ? 'YER (قديم)' : 'YER Old') : c.code}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -286,6 +289,20 @@ export const StoreHeader: React.FC = () => {
                 >
                   {t(lang, 'giftConcierge')}
                 </Link>
+                <Link
+                  to={`/${lang}/verify`}
+                  onClick={() => setMobileOpen(false)}
+                  className="py-2 border-b border-[#603512]/10 dark:border-[#EBD6A4]/10 text-[#603512] dark:text-[#EBD6A4]"
+                >
+                  {t(lang, 'navVerify')}
+                </Link>
+                <Link
+                  to={`/${lang}/b2b`}
+                  onClick={() => setMobileOpen(false)}
+                  className="py-2 border-b border-[#603512]/10 dark:border-[#EBD6A4]/10 text-[#603512] dark:text-[#EBD6A4]"
+                >
+                  {t(lang, 'navB2B')}
+                </Link>
                 {isAdmin && (
                   <Link
                     to="/admin"
@@ -299,6 +316,7 @@ export const StoreHeader: React.FC = () => {
             </div>
 
             <div className="space-y-3 pt-6 border-t border-[#603512]/15">
+              <PWAInstallButton className="w-full" />
               <div className="grid grid-cols-3 gap-2">
                 {LANGUAGES.map((l) => (
                   <button
@@ -318,19 +336,19 @@ export const StoreHeader: React.FC = () => {
                   </button>
                 ))}
               </div>
-              <div className="grid grid-cols-3 gap-2">
-                {(['USD', 'YER', 'IDR'] as CurrencyCode[]).map((c) => (
+              <div className="grid grid-cols-4 gap-1.5">
+                {PRIMARY_CURRENCIES.map((c) => (
                   <button
-                    key={c}
+                    key={c.code}
                     type="button"
-                    onClick={() => setCurrency(c)}
-                    className={`py-2 text-xs font-mono border ${
-                      currency === c
+                    onClick={() => setCurrency(c.code)}
+                    className={`py-2 text-[11px] font-mono border ${
+                      currency === c.code
                         ? 'bg-[#351A0C] text-[#EBD6A4] border-[#351A0C]'
                         : 'border-[#603512]/25 text-[#29221D] dark:text-[#F6F1E7]'
                     }`}
                   >
-                    {c}
+                    {c.code}
                   </button>
                 ))}
               </div>
