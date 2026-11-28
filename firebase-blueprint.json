@@ -1,0 +1,379 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator identity record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "roleId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "roleId", "createdAt"]
+    },
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Non-PII customer account preferences and loyalty summary.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "preferredLanguage": { "type": "string", "enum": ["ar", "en", "id"] },
+        "preferredCurrency": { "type": "string", "enum": ["USD", "YER", "IDR"] },
+        "loyaltyTier": { "type": "string", "enum": ["member", "silver", "gold", "privilege"] },
+        "loyaltyPoints": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "preferredLanguage", "preferredCurrency", "loyaltyTier", "loyaltyPoints", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII for customer profiles (email, phone, addresses).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "addresses": { "type": "array" },
+        "wishlistIds": { "type": "array" },
+        "marketingConsent": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Trilingual product category.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "parentId": { "type": "string", "maxLength": 128 },
+        "translations": { "type": "object" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "translations", "sortOrder", "isActive", "createdAt", "updatedAt"]
+    },
+    "Collection": {
+      "title": "Collection",
+      "description": "Curated fragrance collection.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "translations": { "type": "object" },
+        "heroImage": { "type": "string", "maxLength": 500 },
+        "isFeatured": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "translations", "isFeatured", "isActive", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "ZAWAKI luxury fragrance product with trilingual copy, pricing, stock, attributes, and variants.",
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string", "maxLength": 64 },
+        "barcode": { "type": "string", "maxLength": 64 },
+        "slug": { "type": "string", "maxLength": 120 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "collectionIds": { "type": "array" },
+        "brand": { "type": "string", "maxLength": 80 },
+        "translations": { "type": "object" },
+        "images": { "type": "array" },
+        "videoUrl": { "type": "string", "maxLength": 500 },
+        "costPriceUSD": { "type": "number" },
+        "priceUSD": { "type": "number" },
+        "previousPriceUSD": { "type": "number" },
+        "taxRate": { "type": "number" },
+        "stockQty": { "type": "number" },
+        "reservedQty": { "type": "number" },
+        "weightGrams": { "type": "number" },
+        "volumeMl": { "type": "number" },
+        "attributes": { "type": "object" },
+        "variants": { "type": "array" },
+        "status": { "type": "string", "enum": ["active", "draft", "archived"] },
+        "isPublished": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isBestSeller": { "type": "boolean" },
+        "isNewArrival": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sku", "slug", "categoryId", "translations", "priceUSD", "stockQty", "reservedQty", "status", "isPublished", "createdAt", "updatedAt"]
+    },
+    "HomepageModule": {
+      "title": "HomepageModule",
+      "description": "Configurable homepage builder module.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "maxLength": 64 },
+        "sortOrder": { "type": "number" },
+        "enabled": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "translations": { "type": "object" },
+        "config": { "type": "object" },
+        "style": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "sortOrder", "enabled", "status", "translations", "createdAt", "updatedAt"]
+    },
+    "HomepageSlide": {
+      "title": "HomepageSlide",
+      "description": "Cinematic hero slider item.",
+      "type": "object",
+      "properties": {
+        "sortOrder": { "type": "number" },
+        "enabled": { "type": "boolean" },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "desktopImage": { "type": "string", "maxLength": 500 },
+        "mobileImage": { "type": "string", "maxLength": 500 },
+        "videoUrl": { "type": "string", "maxLength": 500 },
+        "focalPoint": { "type": "string", "maxLength": 40 },
+        "durationMs": { "type": "number" },
+        "translations": { "type": "object" },
+        "primaryCtaLink": { "type": "string", "maxLength": 200 },
+        "secondaryCtaLink": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sortOrder", "enabled", "mediaType", "desktopImage", "durationMs", "translations", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Dynamic text marquee ticker item.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "maxLength": 64 },
+        "translations": { "type": "object" },
+        "link": { "type": "string", "maxLength": 200 },
+        "color": { "type": "string", "maxLength": 32 },
+        "speedSeconds": { "type": "number" },
+        "direction": { "type": "string", "enum": ["left", "right"] },
+        "pauseOnHover": { "type": "boolean" },
+        "priority": { "type": "number" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "translations", "priority", "enabled", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer sales order with frozen line items and payment/shipping tracking.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerEmail": { "type": "string", "maxLength": 200 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "shippingAddress": { "type": "object" },
+        "currency": { "type": "string", "enum": ["USD", "YER", "IDR"] },
+        "exchangeRate": { "type": "number" },
+        "items": { "type": "array" },
+        "subtotalUSD": { "type": "number" },
+        "discountUSD": { "type": "number" },
+        "taxUSD": { "type": "number" },
+        "shippingUSD": { "type": "number" },
+        "totalUSD": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 64 },
+        "paymentMethodId": { "type": "string", "maxLength": 64 },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "pending_review", "paid", "rejected", "refunded"] },
+        "paymentReference": { "type": "string", "maxLength": 120 },
+        "shippingMethodId": { "type": "string", "maxLength": 64 },
+        "trackingNumber": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "giftMessage": { "type": "string", "maxLength": 500 },
+        "timeline": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "userId", "customerName", "customerEmail", "currency", "items", "subtotalUSD", "totalUSD", "paymentMethodId", "paymentStatus", "status", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Product review or brand testimonial requiring moderation.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "authorRole": { "type": "string", "maxLength": 100 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 2000 },
+        "isVerifiedPurchase": { "type": "boolean" },
+        "isFeaturedTestimonial": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "rating", "comment", "status", "createdAt", "updatedAt"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "ZAWAKI Journal editorial article.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 80 },
+        "translations": { "type": "object" },
+        "featuredImage": { "type": "string", "maxLength": 500 },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "tags": { "type": "array" },
+        "status": { "type": "string", "enum": ["draft", "scheduled", "published"] },
+        "isFeatured": { "type": "boolean" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "category", "translations", "authorName", "status", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Double-entry accounting journal entry (immutable once posted; use reversals).",
+      "type": "object",
+      "properties": {
+        "entryNumber": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 500 },
+        "referenceType": { "type": "string", "maxLength": 40 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "lines": { "type": "array" },
+        "totalDebitUSD": { "type": "number" },
+        "totalCreditUSD": { "type": "number" },
+        "status": { "type": "string", "enum": ["posted", "reversed"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entryNumber", "date", "description", "lines", "totalDebitUSD", "totalCreditUSD", "status", "createdBy", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer support inquiry or ticket.",
+      "type": "object",
+      "properties": {
+        "ticketNumber": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerEmail": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 64 },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "subject": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 3000 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+        "replies": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketNumber", "userId", "customerName", "customerEmail", "category", "priority", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative and financial audit log.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "maxLength": 80 },
+        "resource": { "type": "string", "maxLength": 80 },
+        "resourceId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "resource", "resourceId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized admin registry."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Non-PII customer profile and preferences."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII (email, phone, addresses, wishlist)."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Trilingual product categories."
+    },
+    "/collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/Collection" },
+      "description": "Curated collections."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Product catalog."
+    },
+    "/homepage_modules/{moduleId}": {
+      "schema": { "$ref": "#/entities/HomepageModule" },
+      "description": "Homepage Builder configurable modules."
+    },
+    "/homepage_slides/{slideId}": {
+      "schema": { "$ref": "#/entities/HomepageSlide" },
+      "description": "Cinematic hero slider slides."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Marquee announcement tickers."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Sales orders."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Product reviews and testimonials."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "ZAWAKI Journal editorial articles."
+    },
+    "/journal_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "ERP double-entry accounting ledger."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support tickets."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit logs."
+    },
+    "/roles/{roleId}": { "schema": "Role", "description": "RBAC role definitions." },
+    "/employees/{employeeId}": { "schema": "Employee", "description": "Staff directory and role assignments." },
+    "/payment_methods/{methodId}": { "schema": "PaymentMethod", "description": "Configured payment methods." },
+    "/wallets/{walletId}": { "schema": "Wallet", "description": "Digital wallets and balances." },
+    "/bank_accounts/{accountId}": { "schema": "BankAccount", "description": "Bank accounts and balances." },
+    "/accounts/{accountId}": { "schema": "Account", "description": "ERP chart of accounts." },
+    "/expenses/{expenseId}": { "schema": "Expense", "description": "Business operating expenses." },
+    "/warehouses/{warehouseId}": { "schema": "Warehouse", "description": "Physical warehouse locations." },
+    "/inventory_movements/{movementId}": { "schema": "InventoryMovement", "description": "Stock movement and batch tracking ledger." },
+    "/suppliers/{supplierId}": { "schema": "Supplier", "description": "Supplier profiles and balances." },
+    "/purchase_orders/{poId}": { "schema": "PurchaseOrder", "description": "Procurement purchase orders." },
+    "/campaigns/{campaignId}": { "schema": "Campaign", "description": "Marketing campaigns and coupon codes." },
+    "/shipping_methods/{methodId}": { "schema": "ShippingMethod", "description": "Delivery zones and shipping rates." },
+    "/loyalty_transactions/{txId}": { "schema": "LoyaltyTransaction", "description": "Loyalty points ledger." },
+    "/translations/{keyId}": { "schema": "TranslationEntry", "description": "Translation Management Center dictionary." },
+    "/pages/{pageId}": { "schema": "CmsPage", "description": "Institutional and legal CMS pages." },
+    "/notifications/{notifId}": { "schema": "Notification", "description": "Notification center and templates." },
+    "/integrations/{integrationId}": { "schema": "Integration", "description": "External provider integration configs." },
+    "/settings/{settingId}": { "schema": "Settings", "description": "Public storefront and private enterprise settings." }
+  }
+}

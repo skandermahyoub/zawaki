@@ -1,0 +1,1904 @@
+ZAWAKI
+
+MASTER BUILD PROMPT
+
+PREMIUM TRILINGUAL E-COMMERCE & ENTERPRISE MANAGEMENT PLATFORM
+
+Project: ZAWAKI – زواكي
+Parent Company: Al Marri Oud Trading – المري لتجارة العود
+Business: Premium Oud, Incense & Perfumes
+Official Tagline: روائح زكية .. لنفوس زكية
+Platform: Full-Stack Responsive Web Application
+Development Environment: Google AI Studio – Build
+
+---
+
+PART 01 — PROJECT OVERVIEW
+
+Build a complete, production-oriented, full-stack digital commerce and enterprise management platform for ZAWAKI, a premium Indonesian-Yemeni brand specializing in oud, incense, bakhoor, and perfumes.
+
+ZAWAKI is a premium fragrance brand belonging to Al Marri Oud Trading.
+
+The platform must combine two interconnected systems:
+
+A. ZAWAKI Digital Storefront
+
+An elegant international e-commerce experience designed to showcase the brand, introduce its products, communicate its identity, and facilitate online shopping.
+
+B. ZAWAKI Management System
+
+A comprehensive business administration platform integrating:
+
+- E-commerce administration.
+- Product management.
+- Sales and order management.
+- Customer relationship management (CRM).
+- Enterprise resource planning (ERP).
+- Inventory and warehouse management.
+- Procurement.
+- Supplier management.
+- Accounting and financial management.
+- Digital wallets and bank accounts.
+- Marketing and campaigns.
+- Editorial publishing.
+- Customer service.
+- Analytics and business intelligence.
+- Employee management.
+- System configuration.
+
+These systems must share a consistent database, business logic, authentication infrastructure, and operational workflows.
+
+The result must be a unified business platform, not separate disconnected applications.
+
+PART 02 — DEVELOPMENT TECHNOLOGY
+
+Build the application using a maintainable, scalable full-stack architecture.
+
+Preferred technologies:
+
+Frontend:
+
+- React.
+- TypeScript.
+- Modern component architecture.
+- Responsive CSS.
+- Modular UI components.
+- Accessible interactions.
+- Client-side routing.
+
+Backend:
+
+- Node.js.
+- Server-side business logic.
+- Secure API endpoints.
+- Input validation.
+- Centralized error handling.
+- Authentication middleware.
+- Authorization middleware.
+
+Database:
+
+- Firebase Cloud Firestore.
+- Firebase Authentication.
+- Firebase Storage for images and documents.
+- Firebase Security Rules.
+- Server-side data validation.
+- Persistent database records.
+
+Use Firebase integration supported by Google AI Studio.
+
+Architecture requirements:
+
+- Separate frontend and backend responsibilities.
+- Organize the application into independent functional modules.
+- Use reusable components.
+- Create shared data models and services.
+- Use server-side validation for financial and inventory operations.
+- Use database transactions for sensitive business operations.
+- Implement pagination and filtering.
+- Create database indexes where necessary.
+- Keep the architecture extensible for future integrations.
+
+Suggested project structure:
+
+src/
+components/
+layouts/
+pages/
+storefront/
+admin/
+modules/
+services/
+hooks/
+contexts/
+types/
+utils/
+styles/
+localization/
+
+server/
+routes/
+controllers/
+services/
+middleware/
+validators/
+models/
+
+Organize the modules so that future development does not require rebuilding the entire application.
+
+Do not place API secrets, payment credentials, or private service keys in frontend code.
+
+Do not use browser local storage as the primary database.
+
+Do not present mock data as real operational data.
+
+PART 03 — TRILINGUAL INTERNATIONALIZATION
+
+The entire platform must be developed from the beginning in three fully supported languages.
+
+1. Arabic – العربية.
+2. English – English.
+3. Indonesian – Bahasa Indonesia.
+
+These are official platform languages, not optional translation add-ons.
+
+3.1 Language Architecture
+
+Arabic:
+
+- Default application language.
+- Full RTL layout.
+- Correct Arabic typography.
+- Correct Arabic text shaping.
+- Arabic navigation and forms.
+
+English:
+
+- Full LTR layout.
+- International commercial terminology.
+- Independent translation content.
+
+Indonesian:
+
+- Full LTR layout.
+- Natural, professional Bahasa Indonesia.
+- Appropriate Indonesian commercial terminology.
+
+3.2 Language Switching
+
+Implement a global language selector in:
+
+- Storefront header.
+- Storefront footer.
+- Customer account.
+- Administration interface.
+
+Language switching must:
+
+- Preserve the current page when possible.
+- Preserve product and article context.
+- Remember customer preferences.
+- Update navigation and page content.
+- Change text direction correctly.
+- Update locale-specific formatting.
+
+Use language-specific routes:
+
+/ar/
+/en/
+/id/
+
+Examples:
+
+/ar/products/oud
+/en/products/oud
+/id/products/oud
+
+3.3 Translation Management
+
+Build a dedicated Translation Management Center.
+
+All editable content must support independent translations.
+
+Support:
+
+- Arabic content.
+- English content.
+- Indonesian content.
+- Missing translation detection.
+- Translation completion reports.
+- Draft translations.
+- Translation approval.
+- Translation publication.
+- Bulk import and export.
+
+Use a structured translation model, preferably a reusable localized content object keyed by language code.
+
+Example:
+
+translations:
+ar: {}
+en: {}
+id: {}
+
+Do not hardcode every translation inside individual components.
+
+3.4 AI-Assisted Translation
+
+Provide optional AI-assisted translation for administrators.
+
+The system may generate suggested translations, but human review must be possible before publication.
+
+Requirements:
+
+- Preserve original meaning.
+- Preserve product specifications.
+- Do not invent product attributes.
+- Maintain premium brand tone.
+- Use natural Indonesian.
+- Use polished international English.
+- Maintain high-quality Arabic.
+
+3.5 Multilingual SEO
+
+Implement:
+
+- Language-specific titles.
+- Meta descriptions.
+- Localized slugs.
+- Canonical URLs.
+- hreflang.
+- Language-specific sitemaps.
+- Open Graph data.
+- Structured product data.
+
+3.6 Regional Settings
+
+Support:
+
+- USD.
+- YER.
+- IDR.
+
+Allow administrators to add currencies.
+
+Language and currency selection must be independent.
+
+Support localized:
+
+- Currency display.
+- Number formatting.
+- Dates.
+- Time zones.
+- Measurements.
+
+PART 04 — BRAND IDENTITY AND VISUAL SYSTEM
+
+Build the application around the official ZAWAKI identity.
+
+Brand name:
+ZAWAKI | زواكي
+
+Tagline:
+روائح زكية .. لنفوس زكية
+
+Brand positioning:
+Premium Indonesian-Yemeni Oud and Fragrance House.
+
+Official color palette:
+
+- Oud Brown: #603512
+- Deep Oud: #351A0C
+- Ivory Gold: #EBD6A4
+- Warm Ivory: #F6F1E7
+- Charcoal: #29221D
+- White: #FFFFFF
+
+Visual direction:
+
+- Luxury.
+- Minimalism.
+- Editorial sophistication.
+- Premium fragrance photography.
+- Refined typography.
+- Generous whitespace.
+- Elegant product presentation.
+- Subtle transitions.
+
+Do not use:
+
+- Excessive gradients.
+- Heavy shadows.
+- Cheap metallic effects.
+- Overly decorative elements.
+- Generic template appearance.
+- Excessive rounded cards.
+- Oversized Arabic typography.
+
+Use the supplied official logo.
+
+Do not redesign or distort the supplied logo.
+
+Create suitable logo placements for:
+
+- Light backgrounds.
+- Dark backgrounds.
+- Storefront header.
+- Footer.
+- Administration.
+- Customer emails.
+- Documents.
+
+Create reusable design tokens for colors, typography, spacing, borders, buttons, and responsive breakpoints.
+
+PART 05 — PUBLIC STOREFRONT
+
+Create the complete customer-facing storefront.
+
+Main navigation:
+
+- Home.
+- Shop.
+- Collections.
+- About ZAWAKI.
+- Journal.
+- Contact.
+- My Account.
+
+Header components:
+
+- Brand logo.
+- Main navigation.
+- Product search.
+- Language selector.
+- Currency selector.
+- Account.
+- Wishlist.
+- Shopping cart.
+- Cart counter.
+- Mobile navigation.
+- Configurable announcement strip.
+
+The header must support:
+
+- Sticky mode.
+- Transparent mode.
+- Solid background mode.
+- Desktop navigation.
+- Mobile navigation.
+- Configurable layout.
+- Responsive behavior.
+
+PART 06 — HOMEPAGE AND MODULAR PAGE BUILDER
+
+The homepage must be built entirely from configurable modules.
+
+Each module must be independently managed through the administration panel.
+
+Every module must support:
+
+- Create.
+- Edit.
+- Duplicate.
+- Delete.
+- Enable.
+- Disable.
+- Reorder.
+- Schedule.
+- Preview.
+- Publish.
+
+Allow administrators to customize:
+
+- Title.
+- Subtitle.
+- Description.
+- Images.
+- Videos.
+- Buttons.
+- Links.
+- Background.
+- Text colors.
+- Typography.
+- Layout.
+- Spacing.
+- Number of displayed items.
+- Responsive visibility.
+- Publication dates.
+
+Homepage content must be dynamically rendered from database configurations.
+
+Never hardcode the homepage structure as an unchangeable static page.
+
+6.1 Cinematic Hero Slider
+
+Create a premium full-width cinematic slider.
+
+Support:
+
+- Images.
+- Videos.
+- Multiple slides.
+- Automatic playback.
+- Manual navigation.
+- Smooth transitions.
+- Configurable duration.
+- Animated progress bar.
+- Slide progress indicator.
+- Pause and play.
+- Responsive assets.
+- Separate mobile and desktop images.
+- Configurable image focal point.
+- Text overlays.
+- Primary and secondary CTAs.
+
+Each slide must have independent settings.
+
+The progress bar must reflect the actual slide duration and reset on slide change.
+
+6.2 Dynamic Text Marquee
+
+Create a continuously moving announcement ticker.
+
+Supported message categories:
+
+- Brand News.
+- Special Offers.
+- New Arrivals.
+- Featured Products.
+- Shipping Announcements.
+- Seasonal Campaigns.
+- Brand Messages.
+
+Administrators can configure:
+
+- Message content.
+- Language.
+- Speed.
+- Direction.
+- Pause on hover.
+- Category.
+- Link.
+- Color.
+- Publication schedule.
+- Priority.
+
+6.3 Homepage Modules
+
+Create the following modules:
+
+1. Discover ZAWAKI.
+2. Shop by Category.
+3. Luxury Selection.
+4. Best Sellers.
+5. New Arrivals.
+6. Featured Offers.
+7. ZAWAKI Collections.
+8. The Fragrance Story.
+9. Brand Heritage.
+10. Why ZAWAKI.
+11. Customer Testimonials.
+12. Customer Reviews.
+13. Gifts and Special Occasions.
+14. ZAWAKI Journal.
+15. Newsletter Subscription.
+16. Community.
+17. Custom Promotional Banners.
+18. Video Storytelling.
+19. Recently Viewed Products.
+
+Each product section must have an independent horizontal carousel.
+
+Support touch gestures, swipe, arrows, and responsive behavior.
+
+Provide a View All Products button.
+
+PART 07 — ABOUT ZAWAKI
+
+Create a premium institutional brand presentation.
+
+Official description:
+
+ZAWAKI is a premium Indonesian-Yemeni brand specializing in oud, incense, and perfumes, belonging to Al Marri Oud Trading.
+
+The brand brings together Indonesian and Yemeni fragrance heritage with a contemporary vision of refined fragrance experiences.
+
+Create dedicated sections for:
+
+1. Brand Introduction.
+2. Management Message.
+3. Objective.
+4. Vision.
+5. Mission.
+6. Core Values.
+7. Brand Philosophy.
+8. Indonesian Heritage.
+9. Yemeni Heritage.
+10. Oud and Fragrance Selection.
+11. Parent Company.
+12. Corporate Profile Download.
+
+The page must support:
+
+- Rich text.
+- Images.
+- Video.
+- Documents.
+- Three languages.
+- SEO.
+- Configurable layout.
+
+Create an actual PDF document upload and download management system for the corporate profile.
+
+PART 08 — PRODUCT CATALOG AND PRODUCT MANAGEMENT
+
+Create a comprehensive product catalog.
+
+Initial categories:
+
+- Natural Oud.
+- Oud Oil.
+- Oud Incense.
+- Bakhoor.
+- Perfumes.
+- Perfume Oils.
+- Musk.
+- Oriental Blends.
+- Fragrance Accessories.
+- Gift Sets.
+
+Allow unlimited categories and subcategories.
+
+Product Data Structure
+
+Every product must support:
+
+- Product ID.
+- Product name in Arabic.
+- Product name in English.
+- Product name in Indonesian.
+- SKU.
+- Barcode.
+- Category.
+- Subcategory.
+- Brand.
+- Short descriptions in three languages.
+- Full descriptions in three languages.
+- Product photographs.
+- Product gallery.
+- Product video.
+- Cost price.
+- Selling price.
+- Previous price.
+- Discount.
+- Currency.
+- Tax settings.
+- Stock quantity.
+- Reserved quantity.
+- Available quantity.
+- Weight.
+- Volume.
+- Product variations.
+- Product attributes.
+- Product status.
+- Publication status.
+- Featured status.
+- Best-seller status.
+- New-arrival status.
+- SEO metadata in three languages.
+
+Fragrance-Specific Attributes
+
+Support:
+
+- Country of origin.
+- Oud variety.
+- Fragrance family.
+- Scent profile.
+- Top notes.
+- Middle notes.
+- Base notes.
+- Concentration.
+- Weight.
+- Volume.
+- Packaging.
+- Usage instructions.
+- Storage instructions.
+- Batch number.
+
+Do not invent missing product specifications.
+
+Product Variations
+
+Support:
+
+- Multiple bottle sizes.
+- Multiple weights.
+- Multiple volumes.
+- Different packaging.
+- Product bundles.
+- Configurable gift sets.
+
+Each variation must have its own SKU, price, stock, and attributes where applicable.
+
+Product Detail Page
+
+Include:
+
+- Image gallery.
+- Image zoom.
+- Product description.
+- Product specifications.
+- Price.
+- Variants.
+- Quantity selector.
+- Availability.
+- Add to cart.
+- Buy now.
+- Wishlist.
+- Reviews.
+- Related products.
+- Recently viewed products.
+- Shipping information.
+- Product FAQs.
+
+PART 09 — SHOPPING CART AND CHECKOUT
+
+Implement a complete shopping cart and checkout.
+
+Cart:
+
+- Add.
+- Remove.
+- Update quantity.
+- Update variant.
+- Apply coupons.
+- Calculate subtotal.
+- Calculate discounts.
+- Calculate shipping.
+- Calculate tax.
+- Calculate final total.
+
+Checkout:
+
+1. Customer information.
+2. Delivery address.
+3. Shipping method.
+4. Payment method.
+5. Order review.
+6. Confirmation.
+
+Support:
+
+- Guest checkout.
+- Registered checkout.
+- Multiple saved addresses.
+- Order notes.
+- Gift messages.
+- Coupon codes.
+- Different currencies.
+
+All financial calculations must be performed and validated server-side.
+
+Never trust prices or totals submitted by the browser.
+
+PART 10 — PAYMENT MANAGEMENT
+
+Create a configurable payment administration module.
+
+Payment methods:
+
+- Cash on Delivery.
+- Bank Transfer.
+- Digital Wallet.
+- Online Payment Gateway.
+- Manual Payment.
+
+Each payment method must have:
+
+- Name.
+- Logo.
+- Description.
+- Instructions.
+- Supported currency.
+- Status.
+- Display order.
+- Availability.
+- Fees.
+- Configuration.
+
+Digital Wallets
+
+Allow administrators to register multiple wallets.
+
+Fields:
+
+- Wallet name.
+- Provider.
+- Account identifier.
+- Account holder.
+- Currency.
+- Opening balance.
+- Status.
+- Notes.
+- Documents.
+
+Transactions:
+
+- Incoming.
+- Outgoing.
+- Transfers.
+- Refunds.
+- Adjustments.
+- Reconciliation.
+
+Bank Accounts
+
+Support:
+
+- Bank name.
+- Account holder.
+- Account number.
+- IBAN.
+- Branch.
+- Currency.
+- Opening balance.
+- Status.
+- Payment instructions.
+- Documents.
+
+Payment Verification
+
+For manual transfers:
+
+- Upload proof.
+- Enter payment reference.
+- Submit for review.
+- Approve or reject.
+- Record reviewer.
+- Record timestamp.
+- Update payment status.
+
+Never falsely mark an unverified payment as completed.
+
+Never store raw bank card details.
+
+PART 11 — ORDER MANAGEMENT
+
+Create a complete order management system.
+
+Order statuses:
+
+- Pending.
+- Awaiting Payment.
+- Payment Review.
+- Confirmed.
+- Processing.
+- Packing.
+- Ready for Shipment.
+- Shipped.
+- Out for Delivery.
+- Delivered.
+- Completed.
+- Cancelled.
+- Return Requested.
+- Returned.
+- Refunded.
+
+Each order must contain:
+
+- Unique order number.
+- Customer.
+- Products.
+- Variations.
+- Quantities.
+- Prices.
+- Discounts.
+- Taxes.
+- Shipping.
+- Payment method.
+- Payment status.
+- Delivery address.
+- Internal notes.
+- Customer notes.
+- Order history.
+- Invoice.
+- Shipment details.
+
+Functions:
+
+- Search.
+- Filter.
+- Edit.
+- Assign.
+- Approve.
+- Cancel.
+- Refund.
+- Export.
+- Print invoice.
+- Print packing slip.
+- Update status.
+
+Implement an order timeline.
+
+Use atomic inventory operations and stock reservation mechanisms to avoid overselling.
+
+PART 12 — CUSTOMER MANAGEMENT AND CRM
+
+Create a comprehensive CRM system.
+
+Customer profiles:
+
+- Name.
+- Contact information.
+- Preferred language.
+- Preferred currency.
+- Addresses.
+- Registration date.
+- Order history.
+- Total purchases.
+- Average order value.
+- Last purchase.
+- Wishlist.
+- Reviews.
+- Support history.
+- Marketing consent.
+- Customer notes.
+
+CRM features:
+
+- Customer segmentation.
+- Customer groups.
+- Purchase frequency.
+- Repeat customer tracking.
+- Customer lifetime value.
+- Customer activity.
+- Communication history.
+- Customer service history.
+- Marketing campaigns.
+- Customer export.
+
+Membership levels:
+
+- ZAWAKI Member.
+- ZAWAKI Silver.
+- ZAWAKI Gold.
+- ZAWAKI Privilege.
+
+Make all membership rules configurable.
+
+PART 13 — LOYALTY PROGRAM
+
+Create ZAWAKI Loyalty.
+
+Support:
+
+- Earn points.
+- Redeem points.
+- Referral rewards.
+- Promotional rewards.
+- Birthday rewards.
+- Membership benefits.
+- Reward history.
+
+Every points transaction must have a reason, customer, timestamp, and related order where applicable.
+
+Prevent duplicate rewards and unauthorized modifications.
+
+PART 14 — INVENTORY AND WAREHOUSE MANAGEMENT
+
+Create an inventory management system.
+
+Support:
+
+- Multiple warehouses.
+- Stock levels.
+- Available stock.
+- Reserved stock.
+- Incoming stock.
+- Damaged stock.
+- Stock transfers.
+- Stock adjustments.
+- Inventory counting.
+- Low-stock notifications.
+- Inventory valuation.
+
+For relevant products, support batch and lot tracking.
+
+Track:
+
+- Batch number.
+- Supplier.
+- Receiving date.
+- Quantity.
+- Cost.
+- Warehouse location.
+- Expiry date where applicable.
+
+Maintain complete stock movement history.
+
+PART 15 — ERP AND ACCOUNTING
+
+Create an integrated ERP system.
+
+Procurement
+
+- Purchase requests.
+- Supplier quotations.
+- Purchase orders.
+- Approval workflows.
+- Goods receiving.
+- Purchase invoices.
+- Purchase returns.
+
+Accounting
+
+Implement double-entry accounting.
+
+Modules:
+
+- Chart of Accounts.
+- Journal Entries.
+- General Ledger.
+- Accounts Receivable.
+- Accounts Payable.
+- Bank Accounts.
+- Wallet Accounts.
+- Cash Accounts.
+- Expenses.
+- Revenue.
+- Financial Periods.
+- Trial Balance.
+- Income Statement.
+- Balance Sheet.
+- Cash Flow.
+
+All posted journal entries must balance.
+
+Posted financial transactions must not be silently overwritten or deleted.
+
+Use reversal and adjustment entries with full audit history.
+
+Expenses
+
+Support:
+
+- Expense categories.
+- Descriptions.
+- Amounts.
+- Currencies.
+- Payment accounts.
+- Supporting documents.
+- Approval status.
+- Dates.
+- Responsible employee.
+
+Financial Reports
+
+Create:
+
+- Revenue reports.
+- Expense reports.
+- Gross profit.
+- Net profit.
+- Sales by product.
+- Sales by category.
+- Payment method reports.
+- Receivables.
+- Payables.
+- Inventory valuation.
+- Cash flow.
+
+Distinguish actual accounting figures from operational sales indicators.
+
+PART 16 — SUPPLIER MANAGEMENT
+
+Create a complete supplier management module.
+
+Supplier profiles:
+
+- Supplier name.
+- Company.
+- Country.
+- Contact.
+- Address.
+- Bank details.
+- Product categories.
+- Supply terms.
+- Payment terms.
+- Currency.
+- Contracts.
+- Notes.
+- Status.
+
+Supplier operations:
+
+- Quotations.
+- Purchase orders.
+- Goods receiving.
+- Supplier invoices.
+- Payments.
+- Balances.
+- Returns.
+- Supplier performance.
+
+PART 17 — ZAWAKI JOURNAL
+
+Build a complete editorial publishing system.
+
+Categories:
+
+- The World of Oud.
+- Oud Origins.
+- Incense Culture.
+- Fragrance Knowledge.
+- Perfume Notes.
+- Fragrance Traditions.
+- Fragrance Care.
+- ZAWAKI News.
+- Collections and Releases.
+
+Every article must support:
+
+- Arabic title.
+- English title.
+- Indonesian title.
+- Three-language introduction.
+- Three-language body.
+- Featured image.
+- Image gallery.
+- Video.
+- Author.
+- Category.
+- Tags.
+- Publication date.
+- SEO metadata.
+- Related products.
+- Related articles.
+- Social sharing.
+
+Support:
+
+- Drafts.
+- Scheduled publishing.
+- Editorial approval.
+- Featured articles.
+- Search.
+- Categories.
+- Author profiles.
+
+PART 18 — REVIEWS AND TESTIMONIALS
+
+Create centralized review management.
+
+Support:
+
+- Product ratings.
+- Brand testimonials.
+- Written reviews.
+- Photographs.
+- Videos.
+- Star ratings.
+- Verified purchases.
+- Moderation.
+- Approval.
+- Featured testimonials.
+
+Only approved reviews should be publicly displayed.
+
+PART 19 — MARKETING AND CAMPAIGNS
+
+Create a campaign management module.
+
+Support:
+
+- Discount campaigns.
+- Coupon codes.
+- Percentage discounts.
+- Fixed discounts.
+- Category offers.
+- Product offers.
+- Free shipping.
+- Bundle offers.
+- Seasonal campaigns.
+- Customer targeting.
+- Usage limits.
+- Minimum purchase.
+- Scheduling.
+
+Track campaign performance and related orders.
+
+PART 20 — SHIPPING AND DELIVERY
+
+Create shipping administration.
+
+Support:
+
+- Countries.
+- Regions.
+- Cities.
+- Delivery zones.
+- Shipping providers.
+- Shipping methods.
+- Weight-based rates.
+- Order-value-based rates.
+- Free shipping rules.
+- Delivery estimates.
+- Tracking numbers.
+- Shipment status.
+- Delivery confirmation.
+
+Allow manual shipping management initially and future courier integrations through APIs.
+
+PART 21 — CUSTOMER SUPPORT
+
+Create a customer support system.
+
+Support:
+
+- Contact messages.
+- Support tickets.
+- Complaints.
+- Order inquiries.
+- Categories.
+- Priorities.
+- Assigned employees.
+- Internal notes.
+- Customer replies.
+- Statuses.
+- Resolution history.
+
+Create FAQ management.
+
+Support WhatsApp links and future communication integrations.
+
+PART 22 — INTELLIGENT CUSTOMER EXPERIENCES
+
+ZAWAKI Scent Finder
+
+Create a guided fragrance discovery experience.
+
+Ask about:
+
+- Preferred fragrance family.
+- Intensity.
+- Occasion.
+- Product type.
+- Scent preferences.
+
+Recommend actual available products based on stored product attributes.
+
+ZAWAKI Gift Concierge
+
+Help customers choose gifts based on:
+
+- Occasion.
+- Budget.
+- Recipient.
+- Product preference.
+- Gift presentation.
+
+Only recommend available products.
+
+Smart Search
+
+Support:
+
+- Arabic.
+- English.
+- Indonesian.
+- Product names.
+- Categories.
+- SKU.
+- Product attributes.
+- Search suggestions.
+- Filters.
+- Search history.
+
+Recently Viewed Products
+
+Display products previously viewed by the customer.
+
+PART 23 — ANALYTICS AND BUSINESS INTELLIGENCE
+
+Create an analytics dashboard.
+
+Metrics:
+
+- Sales.
+- Orders.
+- Revenue.
+- Average order value.
+- Conversion rate.
+- Customer growth.
+- Repeat purchases.
+- Best-selling products.
+- Category performance.
+- Inventory turnover.
+- Cart abandonment.
+- Campaign performance.
+- Traffic sources when integrated.
+
+Provide:
+
+- Daily reports.
+- Weekly reports.
+- Monthly reports.
+- Annual reports.
+- Date comparisons.
+- Exportable reports.
+
+Never invent operational statistics.
+
+PART 24 — ADMINISTRATION DASHBOARD
+
+Create a complete enterprise administration interface.
+
+Main navigation:
+
+1. Dashboard.
+2. Homepage Builder.
+3. Products.
+4. Categories.
+5. Collections.
+6. Orders.
+7. Customers.
+8. CRM.
+9. Inventory.
+10. Warehouses.
+11. Suppliers.
+12. Procurement.
+13. Accounting.
+14. Wallets.
+15. Bank Accounts.
+16. Payments.
+17. Shipping.
+18. Campaigns.
+19. Loyalty.
+20. Testimonials.
+21. Journal.
+22. Support.
+23. Analytics.
+24. Employees.
+25. Roles and Permissions.
+26. Content Pages.
+27. Translation Management.
+28. Notifications.
+29. Integrations.
+30. General Settings.
+
+Main Dashboard
+
+Display:
+
+- Total sales.
+- Today's sales.
+- Monthly sales.
+- Total orders.
+- Pending orders.
+- Completed orders.
+- Total customers.
+- New customers.
+- Product count.
+- Low stock.
+- Inventory value.
+- Supplier balances.
+- Financial summaries.
+- Sales charts.
+- Recent orders.
+- Recent activities.
+- Important notifications.
+
+All dashboard data must be calculated from real database records.
+
+PART 25 — ADVANCED HOMEPAGE BUILDER
+
+Create a visual administration tool for managing the homepage.
+
+Support the following module types:
+
+- Hero Slider.
+- Text Marquee.
+- Image Banner.
+- Video Section.
+- Product Carousel.
+- Category Grid.
+- Collection Gallery.
+- Brand Story.
+- Editorial Story.
+- Testimonials.
+- Features.
+- Newsletter.
+- Promotional Banner.
+- Blog Preview.
+- Rich Text.
+- Custom Content.
+
+Administrators must be able to:
+
+- Add modules.
+- Remove modules.
+- Edit modules.
+- Duplicate modules.
+- Drag and drop to reorder.
+- Select layouts.
+- Change colors.
+- Change backgrounds.
+- Upload assets.
+- Select products.
+- Select categories.
+- Configure carousels.
+- Change typography.
+- Adjust spacing.
+- Configure mobile visibility.
+- Schedule content.
+- Preview changes.
+- Publish changes.
+
+Build a real preview and publishing workflow.
+
+PART 26 — GLOBAL FOOTER
+
+Create a premium international footer.
+
+Sections:
+
+Brand
+
+- ZAWAKI logo.
+- Brand description.
+- Brand tagline.
+
+Discover
+
+- About.
+- Brand Story.
+- Collections.
+- Journal.
+
+Shopping
+
+- All Products.
+- Categories.
+- Best Sellers.
+- New Arrivals.
+- Special Offers.
+
+Customer Care
+
+- Contact.
+- FAQs.
+- Shipping.
+- Returns.
+- Order Tracking.
+
+Legal
+
+- Privacy Policy.
+- Terms and Conditions.
+- Refund Policy.
+- Shipping Policy.
+
+Connect
+
+- Phone.
+- Email.
+- WhatsApp.
+- Social media.
+
+Newsletter
+
+- Subscription.
+- Exclusive announcements.
+
+Bottom footer:
+
+- Copyright.
+- Payment methods.
+- Language selector.
+- Currency selector.
+- Legal links.
+
+Make all footer sections configurable.
+
+PART 27 — GENERAL SETTINGS
+
+Create a centralized configuration center.
+
+Brand Settings
+
+- Brand name.
+- Arabic name.
+- English name.
+- Logo.
+- Brand colors.
+- Tagline.
+- Contact details.
+
+Language Settings
+
+- Arabic.
+- English.
+- Indonesian.
+- Default language.
+- RTL/LTR.
+- Translation settings.
+
+Currency Settings
+
+- USD.
+- YER.
+- IDR.
+- Exchange rates.
+- Additional currencies.
+
+Financial Settings
+
+- Tax.
+- Invoice numbering.
+- Accounting periods.
+- Payment configuration.
+
+Store Settings
+
+- Store name.
+- Product settings.
+- Cart settings.
+- Checkout.
+- Stock management.
+
+Shipping Settings
+
+- Shipping zones.
+- Shipping methods.
+- Shipping rates.
+
+Communication
+
+- Email.
+- WhatsApp.
+- Notification templates.
+
+SEO
+
+- Global metadata.
+- Page metadata.
+- Product metadata.
+- Sitemaps.
+- Robots.
+
+Security
+
+- Authentication.
+- Password policies.
+- Permissions.
+- Login history.
+- Audit logs.
+
+PART 28 — EMPLOYEE MANAGEMENT AND ACCESS CONTROL
+
+Create role-based access control.
+
+Initial roles:
+
+- Super Administrator.
+- General Manager.
+- Store Manager.
+- Sales Manager.
+- Product Manager.
+- Inventory Manager.
+- Accountant.
+- Procurement Officer.
+- Customer Service.
+- Content Editor.
+- Marketing Manager.
+
+Support granular permissions:
+
+- View.
+- Create.
+- Edit.
+- Delete.
+- Approve.
+- Export.
+- Publish.
+- Financial access.
+- Restricted information access.
+
+Users must only access authorized modules and operations.
+
+Implement server-side permission checks.
+
+Do not rely on hiding buttons as the only security measure.
+
+PART 29 — NOTIFICATIONS AND AUTOMATION
+
+Create a centralized notification system.
+
+Support:
+
+- In-app notifications.
+- Email notifications.
+- WhatsApp integration when configured.
+- SMS integration when configured.
+
+Notification events:
+
+- New order.
+- Order confirmation.
+- Payment received.
+- Payment rejected.
+- Shipment update.
+- Delivery confirmation.
+- Low stock.
+- New customer.
+- New review.
+- New support ticket.
+- Supplier payment due.
+- Pending approval.
+
+Support three-language templates.
+
+Allow administrators to enable, disable, and customize notification templates.
+
+Create configurable workflow automation for routine business events.
+
+PART 30 — INTEGRATIONS
+
+Create an integration management center.
+
+Prepare modular integration interfaces for:
+
+- Payment gateways.
+- Digital wallets.
+- Banking services.
+- Shipping providers.
+- WhatsApp Business.
+- Email providers.
+- SMS services.
+- Google Analytics.
+- Search Console.
+- Google Merchant Center.
+- Future mobile applications.
+
+Integrations must have:
+
+- Connection status.
+- Configuration.
+- Credentials stored securely.
+- Test connection where supported.
+- Error logs.
+- Activation and deactivation.
+
+Do not pretend an integration is connected when no actual credentials or provider connection exists.
+
+PART 31 — SECURITY AND AUDITABILITY
+
+Implement:
+
+- Firebase Authentication.
+- Secure session management.
+- Role-based access control.
+- Server-side validation.
+- Firestore Security Rules.
+- Input sanitization.
+- Protection against unauthorized data access.
+- Secure file upload validation.
+- Audit logs.
+- Login history.
+- Sensitive operation logs.
+- Backup strategy.
+
+Financial and inventory operations must be traceable.
+
+Maintain an immutable audit trail for sensitive financial records.
+
+Never expose customer information to unauthorized users.
+
+Implement appropriate privacy and data protection practices.
+
+PART 32 — DATABASE DESIGN
+
+Create a coherent database structure covering:
+
+- users
+- roles
+- permissions
+- customers
+- employees
+- products
+- product_variants
+- categories
+- collections
+- product_reviews
+- testimonials
+- homepage_modules
+- homepage_slides
+- announcements
+- pages
+- articles
+- article_categories
+- translations
+- orders
+- order_items
+- payments
+- payment_methods
+- wallets
+- bank_accounts
+- financial_transactions
+- accounts
+- journal_entries
+- journal_entry_lines
+- expenses
+- suppliers
+- purchase_orders
+- purchase_items
+- warehouses
+- inventory
+- inventory_movements
+- stock_batches
+- shipping_methods
+- shipments
+- coupons
+- campaigns
+- loyalty_accounts
+- loyalty_transactions
+- support_tickets
+- notifications
+- settings
+- audit_logs
+- integrations
+
+Use appropriate document relationships and references.
+
+Define validation rules and access policies for each data domain.
+
+Avoid duplicating critical financial information without a consistent source of truth.
+
+PART 33 — FUNCTIONAL REQUIREMENTS
+
+Every visible control must have a real action.
+
+Every form must:
+
+- Validate inputs.
+- Show useful errors.
+- Save data.
+- Display success feedback.
+- Handle failure states.
+
+Every CRUD module must support:
+
+- Create.
+- Read.
+- Update.
+- Delete where appropriate.
+- Search.
+- Filtering.
+- Sorting.
+- Pagination.
+
+All administration changes must persist in the database.
+
+All public storefront data must be retrieved from the same managed content and product records.
+
+Use loading states, empty states, error states, and confirmation dialogs.
+
+Implement responsive layouts for:
+
+- Mobile.
+- Tablet.
+- Desktop.
+
+The application must remain usable on smaller screens.
+
+PART 34 — DATA INTEGRITY AND BUSINESS RULES
+
+Implement consistent business rules.
+
+1. Product stock must not become negative through normal sales operations.
+2. Orders must preserve the price and product information applicable at the time of purchase.
+3. Payments must have verifiable statuses.
+4. Refunds must be linked to original transactions.
+5. Financial entries must balance.
+6. Inventory movements must be recorded.
+7. Customer loyalty points must have a traceable transaction history.
+8. Supplier balances must be traceable.
+9. Published content must respect language publication settings.
+10. Sensitive changes must be recorded in audit logs.
+11. Unauthorized users must not perform restricted operations.
+12. Failed operations must not leave partially updated financial or inventory records.
+
+Use atomic transactions for related operations.
+
+PART 35 — VISUAL QUALITY AND USER EXPERIENCE
+
+The final application must look and feel like an international luxury fragrance brand.
+
+Storefront:
+
+- Premium editorial layouts.
+- Beautiful product photography.
+- Sophisticated typography.
+- Elegant navigation.
+- Refined interactions.
+- Clear shopping journey.
+- Strong visual hierarchy.
+- Mobile-first usability.
+
+Administration:
+
+- Professional enterprise dashboard.
+- Clear navigation.
+- Readable tables.
+- Useful charts.
+- Organized forms.
+- Consistent components.
+- Practical workflow.
+- Fast access to important operations.
+
+Maintain a consistent design system across all modules.
+
+Do not use a generic admin template without adapting it to ZAWAKI.
+
+PART 36 — IMPLEMENTATION AND DELIVERY REQUIREMENTS
+
+Build the application as an actual working software product.
+
+Important implementation instructions:
+
+1. Do not stop at a homepage mockup.
+2. Do not create empty dashboard pages pretending that modules are complete.
+3. Do not use hardcoded statistics as real analytics.
+4. Do not use temporary browser storage as a replacement for the database.
+5. Do not create fake payment integrations.
+6. Do not create fake supplier or banking connections.
+7. Do not use nonfunctional buttons.
+8. Do not omit the three-language architecture.
+9. Do not hardcode the homepage modules.
+10. Do not place sensitive operations exclusively on the client side.
+
+Create a complete initial application structure with:
+
+- Functional storefront.
+- Functional admin authentication.
+- Database integration.
+- Homepage builder.
+- Product management.
+- Category management.
+- Order management.
+- Customer management.
+- Multilingual content management.
+- Configurable settings.
+
+For modules requiring external credentials, create their configuration interfaces and clearly indicate that activation requires the corresponding external provider.
+
+Use realistic sample data only for initial demonstrations, and clearly identify it as demo data. Allow its removal before production.
+
+PART 37 — DEVELOPMENT PRIORITIES
+
+Develop the system in a structured sequence while preserving the complete architecture.
+
+Priority 1 — Foundation:
+
+- Application architecture.
+- Database.
+- Authentication.
+- Three-language system.
+- Brand design system.
+- Responsive layouts.
+- User roles.
+
+Priority 2 — Storefront:
+
+- Header.
+- Navigation.
+- Homepage.
+- Hero slider.
+- Marquee.
+- Homepage modules.
+- Categories.
+- Products.
+- Product pages.
+- Cart.
+- Checkout.
+- Footer.
+
+Priority 3 — Administration:
+
+- Dashboard.
+- Homepage Builder.
+- Products.
+- Categories.
+- Orders.
+- Customers.
+- Content management.
+- Translation management.
+
+Priority 4 — Operations:
+
+- Inventory.
+- Warehouses.
+- Suppliers.
+- Procurement.
+- Shipping.
+- Payments.
+- Wallets.
+- Bank accounts.
+
+Priority 5 — Enterprise:
+
+- CRM.
+- ERP.
+- Accounting.
+- Expenses.
+- Financial reports.
+- Employee permissions.
+
+Priority 6 — Marketing:
+
+- Journal.
+- Campaigns.
+- Loyalty.
+- Testimonials.
+- Reviews.
+- Notifications.
+- Analytics.
+
+Priority 7 — Advanced Features:
+
+- Scent Finder.
+- Gift Concierge.
+- Integrations.
+- Advanced reporting.
+- Future mobile application compatibility.
+
+Do not treat the sequence as permission to omit later modules. Establish the architecture for all modules from the beginning.
+
+PART 38 — FINAL ACCEPTANCE CRITERIA
+
+The application is considered ready for initial production evaluation when:
+
+- Arabic, English, and Indonesian work throughout the application.
+- RTL and LTR layouts render correctly.
+- Storefront is responsive.
+- Homepage modules are database-driven.
+- Homepage modules can be reordered and customized.
+- Hero slider works with a timed progress indicator.
+- Product catalog is functional.
+- Product variations work.
+- Shopping cart works.
+- Checkout validates orders.
+- Payment methods are configurable.
+- Orders are stored persistently.
+- Inventory updates are traceable.
+- Customer accounts work.
+- Administration authentication works.
+- User roles are enforced.
+- Content can be managed.
+- Translations can be managed.
+- Financial records are auditable.
+- No sensitive operations bypass server validation.
+- No major visible control is nonfunctional.
+- The application has useful error, loading, and empty states.
+
+Provide a final testing checklist and identify any integrations or production credentials still required.
+
+---
+
+FINAL DESIGN DIRECTIVE
+
+Create ZAWAKI as a distinctive international premium fragrance brand.
+
+The storefront must communicate elegance, heritage, quality, and refinement.
+
+The administration system must communicate operational clarity, control, and professional business management.
+
+The three languages must be equally supported.
+
+The entire platform must share one coherent brand identity and one integrated business architecture.
+
+ZAWAKI
+روائح زكية .. لنفوس زكية
+
+Build a serious, scalable, maintainable digital business platform, not a generic online store.
